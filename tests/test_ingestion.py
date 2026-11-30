@@ -167,7 +167,12 @@ def test_scanned_notice_ocr_extraction(loader: DocumentLoader) -> None:
 
     all_text = "\n".join(c.content for c in chunks)
     assert len(all_text) > 100
-    assert any(w in all_text.upper() for w in ["MEMORANDUM", "OFFICIAL", "EMERGENCY", "CLOSURE"])
+    normalized = all_text.upper()
+    assert "OFFICIALCORPORATE" in normalized
+    assert "EMERGENCYFACILITYCLOSURE" in normalized
+    assert "TIER1" in normalized
+    assert "09:30" in normalized
+    assert "800-555-0199" in normalized
 
     for chunk in chunks:
         assert chunk.extraction_method == "ocr"

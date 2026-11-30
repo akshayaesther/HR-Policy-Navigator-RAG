@@ -113,6 +113,64 @@ def test_ask_returns_document_page_section_citations(
     assert data["refused"] is False
 
 
+def test_ask_cross_document_results_return_links(
+    api_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A cross-policy question can return evidence and graph links from both policies."""
+    wfh = make_result(0.9)
+    wfh.source = "WFH_Policy.pdf"
+    wfh.doc_id = "wfh_policy"
+    wfh.chunk_id = "wfh-1"
+    wfh.version = "1.0"
+    wfh.effective_date = "2024-01-01"
+    wfh.section = "Remote Work"
+    leave = make_result(0.85)
+
+    monkeypatch.setattr(
+        main_module,
+        "hybrid_search",
+        lambda **kwargs: [wfh, leave],
+    )
+
+    class MockGraph:
+        def identify_policies(self, query: str) -> list[str]:
+            return ["wfh_policy", "leave_policy"]
+
+        def expand(self, results: list[SearchResult]):
+            return results, [{
+                "source_chunk_id": wfh.chunk_id,
+                "target_chunk_id": leave.chunk_id,
+                "source_document": wfh.source,
+                "target_document": leave.source,
+                "relation": "override",
+            }]
+
+    monkeypatch.setattr(
+        "backend.retrieval.policy_graph.get_policy_graph",
+        lambda: MockGraph(),
+    )
+
+    class MockGenerator:
+        def generate(self, query: str, chunks: list[SearchResult]) -> str:
+            return "Remote work rules override annual leave for unauthorized travel."
+
+    monkeypatch.setattr(main_module, "get_answer_generator", lambda: MockGenerator())
+    response = api_client.post(
+        "/ask",
+        json={"query": "Do my work-from-home days reduce my leave balance?"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert {chunk["document"] for chunk in data["retrieved_chunks"]} == {
+        "WFH_Policy.pdf",
+        "Leave_Policy.pdf",
+    }
+    assert data["links_used"][0]["relation"] == "override"
+    assert data["links_used"][0]["target_document"] == "Leave_Policy.pdf"
+
+
 def test_upload_rejects_unsupported_file_type(api_client: TestClient) -> None:
     """Only PDF and Markdown uploads are accepted."""
     response = api_client.post(

@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     vector_top_k: int = 10
     reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     relevance_score_threshold: float = 0.1
+    graph_expanded_chunk_cap: int = 6
 
     # Generation (Ollama)
     ollama_base_url: str = "http://localhost:11434"

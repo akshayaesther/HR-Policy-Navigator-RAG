@@ -37,6 +37,7 @@ from backend.models.api import (
     Citation,
     DocumentInfo,
     DocumentUploadResponse,
+    GraphLink,
     HealthResponse,
     PolicyChangesResponse,
     PolicySectionChange,
@@ -44,6 +45,7 @@ from backend.models.api import (
 )
 from backend.models.policy import PolicyDocument
 from backend.retrieval.hybrid_search import hybrid_search
+from backend.retrieval.policy_graph import search_across_documents
 
 MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024
 ALLOWED_DOCUMENT_EXTENSIONS = {".pdf", ".md"}
@@ -466,7 +468,8 @@ def ask_question(request: AskRequest) -> AskResponse:
     """Retrieve policy evidence and generate a cited answer when evidence is relevant."""
     start_time = time.perf_counter()
     _policy_registry()
-    results = hybrid_search(
+    results, graph_links = search_across_documents(
+        search_fn=hybrid_search,
         query=request.query,
         mode=request.mode,
         filters=request.filters,
@@ -502,6 +505,10 @@ def ask_question(request: AskRequest) -> AskResponse:
             mode=request.mode,
             latency_ms=(time.perf_counter() - start_time) * 1000,
             refused=True,
+            links_used=[
+                GraphLink(**link)
+                for link in graph_links
+            ],
         )
 
     try:
@@ -534,15 +541,20 @@ def ask_question(request: AskRequest) -> AskResponse:
         if result.version or result.effective_date
     }
     if not refused and version_citations:
+        def format_effective_date(value: Any) -> str:
+            if hasattr(value, "isoformat"):
+                return value.isoformat()
+            return str(value) if value else "unknown"
+
         version_details = "; ".join(
             f"{document}, version {version or 'unknown'}, effective "
-            f"{effective_date.isoformat() if effective_date else 'unknown'}"
+            f"{format_effective_date(effective_date)}"
             for document, version, effective_date in sorted(
                 version_citations,
                 key=lambda item: (
                     item[0],
                     item[1] or "",
-                    item[2].isoformat() if item[2] else "",
+                    format_effective_date(item[2]),
                 ),
             )
         )
@@ -554,6 +566,10 @@ def ask_question(request: AskRequest) -> AskResponse:
         mode=request.mode,
         latency_ms=(time.perf_counter() - start_time) * 1000,
         refused=refused,
+        links_used=[
+            GraphLink(**link)
+            for link in graph_links
+        ],
     )
 
 

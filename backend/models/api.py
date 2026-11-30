@@ -43,6 +43,16 @@ class RetrievedChunk(BaseModel):
     effective_date: Optional[date] = None
 
 
+class GraphLink(BaseModel):
+    """A one-hop relationship used to expand retrieved policy context."""
+
+    source_chunk_id: str
+    target_chunk_id: str
+    source_document: str
+    target_document: str
+    relation: str
+
+
 class AskResponse(BaseModel):
     """Answer, citations, retrieval evidence, and request diagnostics."""
 
@@ -52,6 +62,7 @@ class AskResponse(BaseModel):
     mode: RetrievalMode
     latency_ms: float
     refused: bool
+    links_used: List[GraphLink] = Field(default_factory=list)
 
 
 class DocumentInfo(BaseModel):

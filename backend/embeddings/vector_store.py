@@ -282,6 +282,8 @@ def index_chunks(chunks: List[DocumentChunk]) -> None:
 
     vstore.add_chunks(chunks)
     bm25.index_chunks(chunks, persist=True)
+    from backend.retrieval.policy_graph import get_policy_graph
+    get_policy_graph().rebuild(bm25.chunks)
 
 
 def delete_by_source(source: str) -> None:
@@ -293,6 +295,8 @@ def delete_by_source(source: str) -> None:
 
     bm25 = get_bm25_index()
     bm25.delete_by_source(source, persist=True)
+    from backend.retrieval.policy_graph import get_policy_graph
+    get_policy_graph().rebuild(bm25.chunks)
 
 
 def update_policy_status(doc_id: str, version: Optional[str], status: str) -> None:
@@ -300,7 +304,10 @@ def update_policy_status(doc_id: str, version: Optional[str], status: str) -> No
     from backend.retrieval.bm25_index import get_bm25_index
 
     get_vector_store().update_policy_status(doc_id, version, status)
-    get_bm25_index().update_policy_status(doc_id, version, status, persist=True)
+    bm25 = get_bm25_index()
+    bm25.update_policy_status(doc_id, version, status, persist=True)
+    from backend.retrieval.policy_graph import get_policy_graph
+    get_policy_graph().rebuild(bm25.chunks)
 
 
 def update_document_metadata(
@@ -330,6 +337,8 @@ def update_document_metadata(
         file_hash=file_hash,
         persist=True,
     )
+    from backend.retrieval.policy_graph import get_policy_graph
+    get_policy_graph().rebuild(get_bm25_index().chunks)
     return updated
 
 

@@ -288,7 +288,8 @@ class DocumentLoader:
     def _run_ocr_on_page(self, page: fitz.Page) -> str:
         """Render page as image and run RapidOCR."""
         try:
-            pix = page.get_pixmap(dpi=150)
+            # Image-only sample PDFs require enough raster detail for OCR.
+            pix = page.get_pixmap(dpi=300)
             img_bytes = pix.tobytes("png")
             result, _ = self.ocr(img_bytes)
             if not result:
