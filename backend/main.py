@@ -1,6 +1,5 @@
 """FastAPI application entrypoint for Enterprise HR & Policy Navigator."""
 
-import time
 import hashlib
 import re
 from pathlib import Path
@@ -21,8 +20,8 @@ from backend.embeddings.vector_store import (
 from backend.generation.answer_generator import (
     AnswerGenerator,
     OllamaResponseError,
+    OllamaTimeoutError,
     OllamaUnavailableError,
-    REFUSAL_RESPONSE,
 )
 from backend.ingestion.document_loader import DocumentLoader
 from backend.ingestion.policy_metadata import (
@@ -34,18 +33,15 @@ from backend.ingestion.policy_registry import PolicyRegistry
 from backend.models.api import (
     AskRequest,
     AskResponse,
-    Citation,
     DocumentInfo,
     DocumentUploadResponse,
-    GraphLink,
     HealthResponse,
     PolicyChangesResponse,
     PolicySectionChange,
-    RetrievedChunk,
 )
 from backend.models.policy import PolicyDocument
 from backend.retrieval.hybrid_search import hybrid_search
-from backend.retrieval.policy_graph import search_across_documents
+from backend.pipeline import run_ask_pipeline
 
 MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024
 ALLOWED_DOCUMENT_EXTENSIONS = {".pdf", ".md"}
@@ -466,111 +462,21 @@ def policy_changes(doc_id: str) -> PolicyChangesResponse:
 @app.post("/ask", response_model=AskResponse, summary="Answer a policy question")
 def ask_question(request: AskRequest) -> AskResponse:
     """Retrieve policy evidence and generate a cited answer when evidence is relevant."""
-    start_time = time.perf_counter()
     _policy_registry()
-    results, graph_links = search_across_documents(
-        search_fn=hybrid_search,
-        query=request.query,
-        mode=request.mode,
-        filters=request.filters,
-        top_k=request.top_k,
-        as_of_date=request.as_of_date,
-    )
-    retrieved_chunks = [
-        RetrievedChunk(
-            chunk_id=result.chunk_id,
-            content=result.content,
-            document=result.source,
-            page=result.page,
-            section=result.section,
-            score=result.score,
-            rank=result.rank,
-            doc_id=result.doc_id,
-            version=result.version,
-            effective_date=result.effective_date,
-        )
-        for result in results
-    ]
-
-    refusal = REFUSAL_RESPONSE
-    is_reranked = request.mode == "hybrid_rerank"
-    if not results or (
-        is_reranked
-        and max(result.score for result in results) < get_settings().relevance_score_threshold
-    ):
-        return AskResponse(
-            answer=refusal,
-            citations=[],
-            retrieved_chunks=retrieved_chunks,
-            mode=request.mode,
-            latency_ms=(time.perf_counter() - start_time) * 1000,
-            refused=True,
-            links_used=[
-                GraphLink(**link)
-                for link in graph_links
-            ],
-        )
-
     try:
-        answer = get_answer_generator().generate(request.query, results)
+        outcome = run_ask_pipeline(
+            request,
+            search_fn=hybrid_search,
+            generator_factory=get_answer_generator,
+            threshold=get_settings().relevance_score_threshold,
+        )
+    except OllamaTimeoutError as exc:
+        raise HTTPException(status_code=504, detail=str(exc)) from exc
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except OllamaResponseError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-    citations: List[Citation] = []
-    seen_citations = set()
-    for result in results:
-        citation_key = (result.source, result.page, result.section)
-        if citation_key not in seen_citations:
-            citations.append(
-                Citation(
-                    document=result.source,
-                    page=result.page,
-                    section=result.section,
-                    version=result.version,
-                    effective_date=result.effective_date,
-                )
-            )
-            seen_citations.add(citation_key)
-
-    refused = answer == refusal
-    version_citations = {
-        (result.source, result.version, result.effective_date)
-        for result in results
-        if result.version or result.effective_date
-    }
-    if not refused and version_citations:
-        def format_effective_date(value: Any) -> str:
-            if hasattr(value, "isoformat"):
-                return value.isoformat()
-            return str(value) if value else "unknown"
-
-        version_details = "; ".join(
-            f"{document}, version {version or 'unknown'}, effective "
-            f"{format_effective_date(effective_date)}"
-            for document, version, effective_date in sorted(
-                version_citations,
-                key=lambda item: (
-                    item[0],
-                    item[1] or "",
-                    format_effective_date(item[2]),
-                ),
-            )
-        )
-        answer = f"{answer.rstrip()}\n\nPolicy version(s) used: {version_details}."
-    return AskResponse(
-        answer=answer,
-        citations=[] if refused else citations,
-        retrieved_chunks=retrieved_chunks,
-        mode=request.mode,
-        latency_ms=(time.perf_counter() - start_time) * 1000,
-        refused=refused,
-        links_used=[
-            GraphLink(**link)
-            for link in graph_links
-        ],
-    )
+    return outcome.response
 
 
 if __name__ == "__main__":

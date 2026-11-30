@@ -58,3 +58,63 @@ def test_generator_sends_model_and_cited_context_to_ollama(
         "Document: Leave.pdf; Page: 2; Section: Annual Leave; "
         "Version: 2.0; Effective date: 2025-04-01"
     ) in request_data["body"]["prompt"]
+
+
+def _chunk() -> SearchResult:
+    return SearchResult(chunk_id="c", content="text", source="Leave.pdf", page=1, score=1.0, rank=1)
+
+
+def test_timeout_is_reported_as_still_generating_not_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.generation.answer_generator import OllamaTimeoutError, OllamaUnavailableError
+
+    def slow_post(url: str, **kwargs: Any) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out")
+
+    monkeypatch.setattr(httpx, "post", slow_post)
+    with pytest.raises(OllamaTimeoutError, match="still generating") as caught:
+        AnswerGenerator(Settings(base_dir=Path("."))).generate("q", [_chunk()])
+    assert not isinstance(caught.value, OllamaUnavailableError)
+
+
+def test_connection_error_is_still_reported_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.generation.answer_generator import OllamaUnavailableError
+
+    def refused_post(url: str, **kwargs: Any) -> httpx.Response:
+        raise httpx.ConnectError("connection refused")
+
+    monkeypatch.setattr(httpx, "post", refused_post)
+    with pytest.raises(OllamaUnavailableError, match="unavailable"):
+        AnswerGenerator(Settings(base_dir=Path("."))).generate("q", [_chunk()])
+
+
+def test_default_timeout_is_realistic_for_cpu_generation() -> None:
+    assert Settings(_env_file=None).ollama_request_timeout >= 180
+
+
+def test_default_prompt_is_the_tuned_variant_with_the_exact_refusal_sentence() -> None:
+    from backend.generation.answer_generator import SYSTEM_PROMPT
+    from backend.generation.prompts import CLEAR_CITATION_PROMPT
+
+    assert SYSTEM_PROMPT == CLEAR_CITATION_PROMPT
+    assert REFUSAL_RESPONSE in SYSTEM_PROMPT
+    assert "whenever it contains the relevant information" in SYSTEM_PROMPT
+    assert "never\ntogether with an answer" in SYSTEM_PROMPT
+    assert "Sample_Travel" not in SYSTEM_PROMPT  # no fictional examples that can leak into citations
+
+
+def test_default_prompt_puts_the_question_after_the_context() -> None:
+    prompt = AnswerGenerator.build_prompt("How many days?", [_chunk()])
+    assert prompt.index("Supplied policy context") < prompt.index("How many days?")
+    assert prompt.rstrip().endswith("Answer:")
+    legacy = AnswerGenerator.build_prompt("How many days?", [_chunk()], question_last=False)
+    assert legacy.startswith("Question:")
+
+
+def test_prompt_variants_registry_matches_documented_names() -> None:
+    from backend.generation.prompts import PROMPT_VARIANTS
+
+    assert {"baseline", "v1_clear", "v2_clear_citation", "v3_clear_examples"} <= set(PROMPT_VARIANTS)

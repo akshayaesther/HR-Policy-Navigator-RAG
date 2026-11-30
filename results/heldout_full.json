@@ -1,0 +1,405 @@
+{
+  "mode": "heldout-full",
+  "metrics": {
+    "hybrid+rerank_full": {
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "citation_accuracy": 1.0,
+      "refusal_accuracy": 0.9,
+      "answer_correctness": 0.6,
+      "average_latency_ms": 48319.21,
+      "questions": [
+        {
+          "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
+          "type": "version",
+          "answer": "According to the Leave Policy document (Leave_Policy_v1.pdf; Page: 4; Section: Section 6: Parental, Bereavement, and Civic Duty Leave; Version: 1.0; Effective date: 2024-01-01), bereavement leave for immediate family members (spouse, child, parent, sibling) is provided up to five (5) consecutive paid working days.\n\nTherefore, the answer to the question is that under the original leave policy, an employee was allowed five (5) days of bereavement leave for an immediate family member.",
+          "refused": false,
+          "best_reranker_score": 5.1895,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 4,
+              "score": 5.1895
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": -1.9225
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 2,
+              "score": -4.0478
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": -4.5503
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -5.3617
+            }
+          ]
+        },
+        {
+          "question": "If an employee works remotely abroad without approval, what happens to their annual leave balance?",
+          "type": "cross-document",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": 2.6549,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 2.6549
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -2.9074
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -6.4287
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -8.1915
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -8.2008
+            }
+          ]
+        },
+        {
+          "question": "How much is the annual wellness reimbursement?",
+          "type": "keyword",
+          "answer": "The annual wellness reimbursement is up to $500 annually for eligible wellness activities. This information is found in Document: Benefits_Insurance_Policy.pdf; Page: 4; Section: Section 6: Health Savings Accounts (HSA) & Wellness Stipends; Version: 2.1; Effective date: 2024-05-01.",
+          "refused": false,
+          "best_reranker_score": 6.4174,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": 6.4174
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -2.8498
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -4.3482
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -5.1143
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -5.5818
+            }
+          ]
+        },
+        {
+          "question": "Who must pre-clear a gift to a government official?",
+          "type": "semantic",
+          "answer": "According to the provided documents, any gift provided to government officials or regulators must be pre-cleared with the General Counsel. This is explicitly stated in Section 5.3 of the Code_of_Conduct.pdf document, which is effective as of 2024-03-15.\n\nDocument: Code_of_Conduct.pdf; Page: 3; Section: Section 5: AntiBribery, Gifts, and Corporate Entertainment; Version: 3.0; Effective date: 2024-03-15\n\nTherefore, the answer is that providing any gift, meal, or travel hospitality to government officials or regulators requires prior written preclearance from the General Counsel.",
+          "refused": false,
+          "best_reranker_score": 1.6574,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": 1.6574
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.6551
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -10.9291
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -10.9975
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.0561
+            }
+          ]
+        },
+        {
+          "question": "What is the per diem meal limit for domestic travel?",
+          "type": "keyword",
+          "answer": "The per diem meal limit for domestic travel is sixty-five dollars per day.\n\nReference:\n[Document: Messy_Handbook.pdf; Page: 2; Section: SECTION 7: TRAVEL REIMBURSEMENTS SCHEDULE; Version: unknown; Effective date: unknown]",
+          "refused": false,
+          "best_reranker_score": 4.3337,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": 4.3337
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -3.5356
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": -9.447
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.2155
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.2464
+            }
+          ]
+        },
+        {
+          "question": "What is the current price of Bitcoin?",
+          "type": "out-of-scope",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": -10.7801,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -10.7801
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -10.8935
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -10.9597
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.0046
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.0088
+            }
+          ]
+        },
+        {
+          "question": "Can you recommend a good Italian restaurant near the office?",
+          "type": "out-of-scope",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": -11.1083,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.1083
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.117
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.1214
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.131
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.147
+            }
+          ]
+        },
+        {
+          "question": "How do I configure an ingress controller in Kubernetes?",
+          "type": "out-of-scope",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": -11.3033,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.3033
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 2,
+              "score": -11.3048
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.3048
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.3057
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.3097
+            }
+          ]
+        },
+        {
+          "question": "What is the stock option vesting schedule for engineers?",
+          "type": "out-of-scope",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": -11.0202,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.0202
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.11
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -11.2127
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -11.2234
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.2253
+            }
+          ]
+        },
+        {
+          "question": "What is the CEO's annual salary?",
+          "type": "out-of-scope",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "best_reranker_score": -9.1758,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.1758
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -9.3689
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -9.3824
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -9.9203
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -10.3187
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
