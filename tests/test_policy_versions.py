@@ -66,7 +66,7 @@ def versioned_client(
     class MockGenerator:
         def generate(self, query: str, chunks: list[SearchResult]) -> str:
             answer = "24" if any("twenty-four" in chunk.content.lower() for chunk in chunks) else "20"
-            return f"Employees receive {answer} paid annual leave days."
+            return f"Employees receive {answer} paid annual leave days ({chunks[0].source}, page {chunks[0].page})."
 
     monkeypatch.setattr(main_module, "get_answer_generator", lambda: MockGenerator())
     return TestClient(main_module.app)

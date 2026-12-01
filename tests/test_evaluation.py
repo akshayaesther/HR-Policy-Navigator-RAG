@@ -79,7 +79,7 @@ class _Generator:
         self.answer, self.error = answer, error
 
     @staticmethod
-    def build_prompt(query, chunks):
+    def build_prompt(query, chunks, **kwargs):
         return "prompt " * 10
 
     def generate(self, query, chunks):

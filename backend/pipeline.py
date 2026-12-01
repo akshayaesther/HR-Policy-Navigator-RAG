@@ -7,9 +7,11 @@ propagate to the caller (the API maps them to HTTP errors, the evaluation record
 
 import time
 from dataclasses import dataclass
-from typing import Any, Callable, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Set, Tuple
 
 from backend.generation.answer_generator import REFUSAL_RESPONSE
+from backend.generation.prompts import is_mixed_refusal, is_refusal
+from backend.generation.citation_validator import CitationCheck, DocumentRegistry, validate_citations
 from backend.models.api import AskRequest, AskResponse, Citation, GraphLink, RetrievedChunk
 from backend.models.search import SearchResult
 from backend.retrieval.policy_graph import PolicyGraph, search_across_documents
@@ -24,6 +26,9 @@ class PipelineOutcome:
     results: List[SearchResult]
     decision: RefusalDecision
     generated: bool
+    citation_check: Optional[CitationCheck] = None
+    mixed_refusal: bool = False  # refusal sentence plus extra text (reported as an exact refusal)
+    raw_reply: Optional[str] = None  # the model's unmodified reply, kept for the evaluation record
 
 
 def retrieve_and_gate(
@@ -63,11 +68,15 @@ def _format_date(value: Any) -> str:
     return str(value) if value else "unknown"
 
 
-def _version_footer(results: List[SearchResult]) -> str:
+def _version_footer(results: List[SearchResult], cited: Optional[Set[str]] = None) -> str:
+    """Versions of the documents the answer cited (and the citation validator accepted), nothing else.
+
+    ``cited`` holds canonical lower-case file names; with no cited documents there is no footer.
+    """
     used = {
         (r.source, r.version, r.effective_date)
         for r in results
-        if r.version or r.effective_date
+        if (r.version or r.effective_date) and cited and r.source.lower() in cited
     }
     if not used:
         return ""
@@ -88,6 +97,7 @@ def run_ask_pipeline(
     threshold: float,
     graph: Optional[PolicyGraph] = None,
     generate: bool = True,
+    registry: Optional[DocumentRegistry] = None,
 ) -> PipelineOutcome:
     """Answer one question end to end; the one code path behind /ask and the evaluation.
 
@@ -101,10 +111,13 @@ def run_ask_pipeline(
     graph_links = [GraphLink(**link) for link in links]
     retrieved = _retrieved_chunks(results)
 
-    def respond(answer: str, citations: List[Citation], refused: bool) -> AskResponse:
+    def respond(
+        answer: str, citations: List[Citation], refused: bool, unverified: Optional[List[str]] = None
+    ) -> AskResponse:
         return AskResponse(
             answer=answer, citations=citations, retrieved_chunks=retrieved, mode=request.mode,
             latency_ms=(time.perf_counter() - start) * 1000, refused=refused, links_used=graph_links,
+            unverified_citations=unverified or [],
         )
 
     if decision.refuse:
@@ -112,8 +125,10 @@ def run_ask_pipeline(
     if not generate:
         return PipelineOutcome(respond("", [], False), results, decision, False)
 
-    answer = generator_factory().generate(request.query, results)
-    refused = answer == REFUSAL_RESPONSE
+    answer = raw_reply = generator_factory().generate(request.query, results)
+    # One refusal rule (prompts.is_refusal): any reply containing the refusal sentence is a refusal.
+    refused = is_refusal(answer)
+    mixed = is_mixed_refusal(answer)
     citations: List[Citation] = []
     seen = set()
     for result in results:
@@ -124,6 +139,14 @@ def run_ask_pipeline(
                 version=result.version, effective_date=result.effective_date,
             ))
             seen.add(key)
-    if not refused:
-        answer = answer.rstrip() + _version_footer(results)
-    return PipelineOutcome(respond(answer, [] if refused else citations, refused), results, decision, True)
+    if mixed:
+        # Refusal sentence plus explanation: report it as a refusal (exact sentence, refused=true) but keep
+        # the retrieved sources readable, listing the documents the model itself cited first.
+        cited = set(validate_citations(answer, results, registry).cited_documents)
+        citations.sort(key=lambda c: c.document.lower() not in cited)
+        return PipelineOutcome(respond(REFUSAL_RESPONSE, citations, True), results, decision, True, None, True, answer)
+    check = None if refused else validate_citations(answer, results, registry)
+    if refused:
+        return PipelineOutcome(respond(REFUSAL_RESPONSE, [], True), results, decision, True)
+    answer = answer.rstrip() + _version_footer(results, set(check.cited_documents))
+    return PipelineOutcome(respond(answer, citations, False, check.problems), results, decision, True, check, False, raw_reply)

@@ -8,7 +8,7 @@
       "mrr": 0.82,
       "citation_accuracy": 0.92,
       "refusal_accuracy": null,
-      "average_latency_ms": 26.04,
+      "average_latency_ms": 28.01,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -1297,7 +1297,7 @@
       "mrr": 0.9,
       "citation_accuracy": 0.96,
       "refusal_accuracy": null,
-      "average_latency_ms": 0.9,
+      "average_latency_ms": 1.1,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -2586,7 +2586,7 @@
       "mrr": 0.9133,
       "citation_accuracy": 0.96,
       "refusal_accuracy": null,
-      "average_latency_ms": 30.59,
+      "average_latency_ms": 29.11,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -3875,7 +3875,7 @@
       "mrr": 0.9333,
       "citation_accuracy": 1.0,
       "refusal_accuracy": 0.9667,
-      "average_latency_ms": 1108.11,
+      "average_latency_ms": 1017.72,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",

@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
     ollama_temperature: float = 0.0
+    # Gather each document's chunks under one "=== Source N: file ===" label in the prompt (see docs).
+    group_context_by_document: bool = False
     # CPU-only 7B generation of a 5-chunk answer measured ~90 s on the dev laptop, so 60 s
     # timed out on normal questions. 300 s leaves ~3x headroom; a timeout is reported as
     # "still generating, try again", not as "Ollama unavailable".

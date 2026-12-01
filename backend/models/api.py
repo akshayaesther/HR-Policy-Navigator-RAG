@@ -63,6 +63,10 @@ class AskResponse(BaseModel):
     latency_ms: float
     refused: bool
     links_used: List[GraphLink] = Field(default_factory=list)
+    unverified_citations: List[str] = Field(
+        default_factory=list,
+        description="Cited documents/pages in the answer that were not in the chunks sent to the model",
+    )
 
 
 class DocumentInfo(BaseModel):

@@ -12,6 +12,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from backend.config import Settings
 from backend.evaluation.answer_checker import check_answer
+from backend.generation.citation_validator import DocumentRegistry
 from backend.models.api import AskRequest
 from backend.pipeline import run_ask_pipeline
 from backend.embeddings.vector_store import ChromaVectorStore
@@ -299,7 +300,7 @@ KEY_FACTS: Dict[str, List[str]] = {
     "How much HSA money does the employer contribute for family coverage?": ["1500"],
     "How many free EAP sessions are available per issue?": ["8|eight"],
     "What is the maximum domestic flight reimbursement class?": ["economy"],
-    "What happens to unlabeled items in the break-room refrigerator?": ["friday", "dispose|disposed|discard|thrown"],
+    "What happens to unlabeled items in the break-room refrigerator?": ["dispose|disposed|discard|thrown"],
     "How long must employees wait before found items are donated?": ["45|forty-five"],
     "What notice is visible in the scanned employee notice?": ["emergency", "closure"],
     # Held-out questions
@@ -311,6 +312,24 @@ KEY_FACTS: Dict[str, List[str]] = {
 }
 
 
+# Expected facts that were replaced after a correction (see docs/evaluation_question_changelog.md), so the
+# report can show the score both before and after the change.
+SUPERSEDED_KEY_FACTS: Dict[str, List[str]] = {
+    "What happens to unlabeled items in the break-room refrigerator?": ["friday", "dispose|disposed|discard|thrown"],
+}
+
+
+def rescored_with(questions: List[Dict], overrides: Dict[str, List[str]]) -> int:
+    """In-scope questions answered correctly if ``overrides`` replaced the current expected facts (saved answers only)."""
+    correct = 0
+    for q in questions:
+        if q["type"] == "out-of-scope" or q["refused"] or q.get("errored"):
+            continue
+        facts = overrides.get(q["question"], KEY_FACTS.get(q["question"], []))
+        correct += int(check_answer(q["answer"], facts))
+    return correct
+
+
 def run_full_evaluation(
     dataset: List[Dict],
     engine: HybridSearchEngine,
@@ -319,6 +338,7 @@ def run_full_evaluation(
 ) -> Dict:
     """Run every question through the same pipeline as /ask, including generation."""
     generator = generator or AnswerGenerator()
+    registry = DocumentRegistry.from_directory(DOCUMENTS_DIR)
     threshold = engine.settings.relevance_score_threshold
     details = []
     latencies = []
@@ -340,15 +360,22 @@ def run_full_evaluation(
                 generator_factory=lambda: generator,
                 threshold=threshold,
                 graph=graph,
+                registry=registry,
             )
             results = outcome.results
             answer = outcome.response.answer
             refused = outcome.response.refused
             gate_refused = outcome.decision.refuse
+            mixed = outcome.mixed_refusal
+            raw_reply = outcome.raw_reply
             best_score = outcome.decision.best_score if outcome.decision.best_score is not None else 0.0
             prompt_text = (
-                generator.build_prompt(item["question"], results) if outcome.generated else None
+                generator.build_prompt(
+                    item["question"], results,
+                    group_by_document=getattr(getattr(generator, "settings", None), "group_context_by_document", False),
+                ) if outcome.generated else None
             )
+            unverified = outcome.response.unverified_citations
         except (OllamaTimeoutError, OllamaUnavailableError, OllamaResponseError) as exc:
             # Retrieval ran before generation failed; redo it (no model call) to keep the evidence.
             outcome = run_ask_pipeline(
@@ -362,6 +389,9 @@ def run_full_evaluation(
             gate_refused = False
             best_score = outcome.decision.best_score or 0.0
             prompt_text = None
+            unverified = []
+            mixed = False
+            raw_reply = None
             errored = True
         latencies.append((time.perf_counter() - started) * 1000)
 
@@ -396,6 +426,8 @@ def run_full_evaluation(
             "answer": answer,
             "refused": refused,
             "refused_by": ("gate" if gate_refused else "model" if refused else None),
+            "mixed_refusal": mixed,
+            "raw_model_reply": raw_reply if mixed else None,
             "errored": errored,
             "best_reranker_score": round(best_score, 4),
             "threshold": threshold,
@@ -403,6 +435,7 @@ def run_full_evaluation(
             "hit@5": hit if not out_of_scope else None,
             "mrr_rank": rank,
             "citation_correct": citation_ok,
+            "unverified_citations": unverified,
             "latency_ms": round(latencies[-1], 1),
             "prompt_tokens_estimate": len(prompt_text) // 4 if prompt_text else None,
             "returned": [
@@ -692,6 +725,95 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _latency_line(label: str, rows: List[Dict]) -> str:
+    seconds = sorted(q["latency_ms"] / 1000 for q in rows)
+    if not seconds:
+        return f"| {label} | 0 | - | - |"
+    median = seconds[len(seconds) // 2] if len(seconds) % 2 else (seconds[len(seconds) // 2 - 1] + seconds[len(seconds) // 2]) / 2
+    return f"| {label} | {len(seconds)} | {median:.1f} | {seconds[-1]:.1f} |"
+
+
+def latency_table(questions: List[Dict]) -> List[str]:
+    """Measured per-question latency (retrieval + gate + generation), from the saved JSON only."""
+    refused = [q for q in questions if q["refused"]]
+    return [
+        "| Group | Questions | Median s | Slowest s |", "|---|---:|---:|---:|",
+        _latency_line("Answered", [q for q in questions if not q["refused"]]),
+        _latency_line("Refused (all)", refused),
+        _latency_line("  refused by the retrieval gate (no model call)", [q for q in refused if q.get("refused_by") == "gate"]),
+        _latency_line("  refused by the model (full generation)", [q for q in refused if q.get("refused_by") == "model"]),
+    ]
+
+
+def extra_sections(full: Optional[Dict], heldout_full: Optional[Dict]) -> str:
+    """Tuning-bias breakdown, latency statistics and the before/after table, all from saved JSON."""
+    if not full:
+        return ""
+    questions = full["hybrid+rerank_full"]["questions"]
+    diagnosis_path = RESULTS_DIR / "refusal_diagnosis.json"
+    diagnosed = {r["question"] for r in json.loads(diagnosis_path.read_text(encoding="utf-8"))} if diagnosis_path.exists() else set()
+    original = {q["question"] for q in questions}
+    tuned_in = [q for q in questions if q["type"] != "out-of-scope" and q["question"] in diagnosed]
+    other_in = [q for q in questions if q["type"] != "out-of-scope" and q["question"] not in diagnosed]
+    oos = [q for q in questions if q["type"] == "out-of-scope"]
+    ok = lambda rows, key="answer_correct": f"{sum(q[key] is True for q in rows)}/{len(rows)}"
+    lines = [
+        "", "## Which original questions were used for tuning (the 0.84 is NOT an unbiased figure)", "",
+        "The refusal threshold was chosen on all 30 original questions, and the prompt (v6) was chosen on the 9 in-scope originals the model "
+        "had refused plus the 5 out-of-scope originals (`results/refusal_diagnosis.json`, `results/prompt_experiment.json`). "
+        "The in-scope answer-correctness figure therefore mixes tuned and untouched questions. Split:", "",
+        "| Subset | Used for tuning? | Result |", "|---|---|---:|",
+        f"| 9 in-scope originals the model had refused | yes (prompt tuning set) | {ok(tuned_in)} answered correctly |",
+        f"| other {len(other_in)} in-scope originals | not used for prompt selection (threshold used all 30) | {ok(other_in)} answered correctly |",
+        f"| 5 out-of-scope originals | yes (prompt tuning set) | {sum(q['refused'] for q in oos)}/{len(oos)} refused |", "",
+        "Questions in the first row: " + "; ".join(f"*{q['question']}* ({'pass' if q['answer_correct'] else 'fail'})" for q in tuned_in) + ".", "",
+        "The held-out 10 were not used to choose the threshold or the prompt, with one caveat: one held-out in-scope question appears in the "
+        "refusal diagnosis (it was refused by the old prompt), and the held-out set was also used to validate v6. "
+        "It is also easy (gap about 10.8 vs 2.96 logits), so treat 10/10 as weak evidence.", "",
+        "## Measured latency (full evaluation JSON, non-streaming, 7B on CPU)", "",
+        "Original 30:", "", *latency_table(questions), "",
+    ]
+    if heldout_full:
+        lines += ["Held-out 10:", "", *latency_table(heldout_full["hybrid+rerank_full"]["questions"]), ""]
+    mixed = sum(q.get("mixed_refusal", False) for q in questions)
+    lines += [f"Refusal-rule note: {mixed} of the 30 originals were replies containing the refusal sentence plus extra text; the single rule "
+              "(`prompts.is_refusal`) reports them as refused (`raw_model_reply` keeps the text).", ""]
+    in_scope = sum(q["type"] != "out-of-scope" for q in questions)
+    before_fix = rescored_with(questions, SUPERSEDED_KEY_FACTS)
+    after_fix = rescored_with(questions, {})
+    lines += [
+        "## Refrigerator expected-facts correction: score before and after", "",
+        "The question \"What happens to unlabeled items in the break-room refrigerator?\" required both \"Friday\" and \"dispose\"; "
+        "it only asks what happens, so the expected facts were reduced to \"dispose\" (logged in `docs/evaluation_question_changelog.md`). "
+        "Same saved answers, only that one entry differs; no other question or the checker changed.", "",
+        "| Original 30 | In-scope answer correctness |", "|---|---:|",
+        f"| Before the correction (facts: friday + dispose) | {before_fix}/{in_scope} = {before_fix / in_scope:.2f} |",
+        f"| After the correction (fact: dispose) | {after_fix}/{in_scope} = {after_fix / in_scope:.2f} |", "",
+    ]
+    prev_full, prev_held = RESULTS_DIR / "previous_run" / "full.json", RESULTS_DIR / "previous_run" / "heldout_full.json"
+    if prev_full.exists() and prev_held.exists():
+        old = json.loads(prev_full.read_text(encoding="utf-8"))["metrics"]["hybrid+rerank_full"]
+        old_h = json.loads(prev_held.read_text(encoding="utf-8"))["metrics"]["hybrid+rerank_full"]
+        new = full["hybrid+rerank_full"]
+        new_h = heldout_full["hybrid+rerank_full"] if heldout_full else None
+        row = lambda name, key, fmt="{:.4f}": [name, fmt.format(old[key]), fmt.format(new[key]),
+                                              fmt.format(old_h[key]), fmt.format(new_h[key]) if new_h else "-", ]
+        table = [row("Refusal accuracy", "refusal_accuracy"), row("Answer correctness (in-scope)", "answer_correctness"),
+                 row("Avg latency (ms)", "average_latency_ms", "{:.0f}")]
+        lines += [
+            "## Before / after", "",
+            "**Before** = `results/previous_run/` (copies of `results/full.json` and `heldout_full.json` as committed in 481bacb, run on 2026-11-30 after the timeout was raised from 60 s to 300 s): "
+            "plain retrieval path, original prompt, original answer checker. The JSON does not store the timeout; it is inferred from the report text and from "
+            "an average latency of 74 s per question (impossible with a 60 s limit). No answer contains error or 'Ollama unavailable' text. The earlier 60 s run that did is not used anywhere. "
+            "**After** = this run: shared pipeline, v6 prompt, rewritten checker, single refusal rule, citation validation. "
+            "Refusal accuracy compares like with like; answer correctness does **not**, because the checker changed (the old one was stricter on "
+            "some formats and looser on others) and the after-run's prompt was tuned on part of the set.", "",
+            "| Metric | Before (30) | After (30) | Before held-out (10) | After held-out (10) |", "|---|---:|---:|---:|---:|",
+            *["| " + " | ".join(r) + " |" for r in table], "",
+        ]
+    return chr(10).join(lines) + chr(10)
+
+
 def render_from_saved_results(dataset: List[Dict]) -> str:
     """Rebuild the report text purely from the saved results JSON files."""
 
@@ -707,7 +829,7 @@ def render_from_saved_results(dataset: List[Dict]) -> str:
         text += heldout_report(
             load_dataset(HELDOUT_PATH, strict=False), heldout_retrieval, load("heldout_full.json")
         )
-    return text
+    return text + extra_sections(full, load("heldout_full.json"))
 
 
 def main() -> None:
@@ -740,6 +862,7 @@ def main() -> None:
             with (RESULTS_DIR / "full.json").open("w", encoding="utf-8") as output_file:
                 json.dump({"mode": "full", "metrics": full}, output_file, indent=2)
         heldout_text = ""
+        heldout_full = None
         if args.heldout:
             heldout_dataset = load_dataset(HELDOUT_PATH, strict=False)
             heldout_retrieval = evaluate_retrieval(heldout_dataset, engine, graph)
@@ -758,7 +881,9 @@ def main() -> None:
     finally:
         shutil.rmtree(temporary_directory, ignore_errors=True)
 
-    REPORT_PATH.write_text(markdown_report(retrieval, full, dataset) + heldout_text, encoding="utf-8")
+    REPORT_PATH.write_text(
+        markdown_report(retrieval, full, dataset) + heldout_text + extra_sections(full, heldout_full), encoding="utf-8"
+    )
     print(json.dumps(retrieval_payload, indent=2))
 
 

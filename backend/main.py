@@ -11,6 +11,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import get_settings
+from backend.generation.citation_validator import DocumentRegistry
 from backend.embeddings.vector_store import (
     delete_by_source,
     index_chunks,
@@ -459,6 +460,11 @@ def policy_changes(doc_id: str) -> PolicyChangesResponse:
     )
 
 
+def _document_registry() -> DocumentRegistry:
+    """Document file names and titles for citation checking, from the configured documents folder."""
+    return DocumentRegistry.from_directory(get_settings().get_resolved_documents_dir())
+
+
 @app.post("/ask", response_model=AskResponse, summary="Answer a policy question")
 def ask_question(request: AskRequest) -> AskResponse:
     """Retrieve policy evidence and generate a cited answer when evidence is relevant."""
@@ -469,6 +475,7 @@ def ask_question(request: AskRequest) -> AskResponse:
             search_fn=hybrid_search,
             generator_factory=get_answer_generator,
             threshold=get_settings().relevance_score_threshold,
+            registry=_document_registry(),
         )
     except OllamaTimeoutError as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc

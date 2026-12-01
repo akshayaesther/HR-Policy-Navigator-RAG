@@ -6,7 +6,7 @@
       "mrr": 1.0,
       "citation_accuracy": 1.0,
       "refusal_accuracy": null,
-      "average_latency_ms": 35.24,
+      "average_latency_ms": 48.54,
       "questions": [
         {
           "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
@@ -441,7 +441,7 @@
       "mrr": 1.0,
       "citation_accuracy": 0.8,
       "refusal_accuracy": null,
-      "average_latency_ms": 1.2,
+      "average_latency_ms": 1.89,
       "questions": [
         {
           "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
@@ -876,7 +876,7 @@
       "mrr": 1.0,
       "citation_accuracy": 1.0,
       "refusal_accuracy": null,
-      "average_latency_ms": 31.08,
+      "average_latency_ms": 44.39,
       "questions": [
         {
           "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
@@ -1311,7 +1311,7 @@
       "mrr": 1.0,
       "citation_accuracy": 1.0,
       "refusal_accuracy": 1.0,
-      "average_latency_ms": 1063.7,
+      "average_latency_ms": 1046.71,
       "questions": [
         {
           "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",

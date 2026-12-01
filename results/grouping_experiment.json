@@ -1,0 +1,473 @@
+[
+  {
+    "role": "cross",
+    "question": "Do work-from-home days reduce annual leave balance?",
+    "correct": false,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.\nThe provided policies do not explicitly state whether work-from-home days reduce the annual leave balance. The policies focus on leave entitlements, accrual, and procedures but do not address the impact of remote work on annual leave balances directly.",
+    "seconds": 111.5,
+    "prompt_tokens": 1494,
+    "output_tokens": 55
+  },
+  {
+    "role": "cross",
+    "question": "Which policy governs pre-approved leave during scheduled remote days?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "The policy that governs pre-approved leave during scheduled remote days is explicitly referenced in Section 4.1 of the Leave Policy, as superseded by Leave_Policy_v2.pdf, Version 2.0, Effective date: 2025-04-01. According to this document, any pre-planned time off during scheduled remote days must be officially filed via the HRIS portal.\n\nReference: Leave_Policy_v2.pdf, Page 1, Section 4.1, Version 2.0, Effective date: 2025-04-01",
+    "seconds": 108.9,
+    "prompt_tokens": 1583,
+    "output_tokens": 123
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How many annual leave days do full-time employees receive?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf"
+    ],
+    "answer": "According to the Leave_Policy_v2.pdf document on page 1, Section 2, full-time permanent employees receive a standard paid annual leave entitlement of twenty-four (24) paid annual leave days per calendar year, effective April 1, 2025.\n\nDocument: Leave_Policy_v2.pdf; Page: 1; Section: Revised Annual Paid Leave Entitlement (24 Days); Version: 2.0; Effective date: 2025-04-01",
+    "seconds": 80.7,
+    "prompt_tokens": 1455,
+    "output_tokens": 105
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What is the monthly annual leave accrual in the revised policy?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "According to the Leave_Policy_v2.pdf, the monthly accrual rate for annual paid leave has been adjusted to 2.0 paid working days per completed calendar month under Version 2.0, effective April 1, 2025.\n\n[Document: Leave_Policy_v2.pdf; Page: 2; Section: Revised Annual Paid Leave Entitlement (24 Days)]",
+    "seconds": 92.7,
+    "prompt_tokens": 1497,
+    "output_tokens": 81
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How many leave days may be carried over under the revised policy?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "Under the revised policy, employees may carry forward up to eight (8) unused annual leave days into the subsequent calendar year.\n\nReference: Leave_Policy_v2.pdf, Page 3, Section 5.1, Version 2.0, Effective date: 2025-04-01",
+    "seconds": 89.4,
+    "prompt_tokens": 1497,
+    "output_tokens": 65
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How many health and wellness days are provided?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf"
+    ],
+    "answer": "According to the Leave_Policy_v2.pdf document on page 2, Section 3.1, employees are allocated twelve (12) fully paid health and wellness days per calendar year.",
+    "seconds": 59.8,
+    "prompt_tokens": 1304,
+    "output_tokens": 40
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How much primary parental leave is available in policy v2?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "According to Leave_Policy_v2.pdf, Section 6.1, primary parental leave is expanded to sixteen (16) weeks at 100% base salary.\n\nDocument: Leave_Policy_v2.pdf; Page: 4; Section: Section 6: Expanded Family & Compassionate Leave; Version: 2.0; Effective date: 2025-04-01",
+    "seconds": 99.7,
+    "prompt_tokens": 1571,
+    "output_tokens": 85
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What was the carryover limit under the first leave policy?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v1.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "According to Section 5.1 of the Leave_Policy_v1.pdf document (Page 3, Version 1.0, Effective date: 2024-01-01), the carryover limit under the first leave policy was a maximum of five (5) unused annual leave days that could be carried over from one calendar year into the next.",
+    "seconds": 114.2,
+    "prompt_tokens": 1837,
+    "output_tokens": 77
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What are the three hybrid work classifications?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Code_of_Conduct.pdf",
+      "Leave_Policy_v2.pdf",
+      "Scanned_Notice.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "The three hybrid work classifications established by the Flexible & Remote Work Policy are:\n\n- OfficeFirst (4+ days onsite)\n- Hybrid Flexible (minimum 2 days onsite, up to 3 days remote)\n- Designated Fully Remote\n\nReference: WFH_Policy.pdf, Page 1, Section 1.2",
+    "seconds": 91.0,
+    "prompt_tokens": 1519,
+    "output_tokens": 65
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What core hours must remote staff remain accessible?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "Messy_Handbook.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "All remote staff must remain accessible via Slack and corporate email during regional core hours: 10:00 AM to 4:00 PM local time.\n\n[Document: WFH_Policy.pdf; Page: 2; Section: Section 3: Core Working Hours and Availability Standards; Version: 1.2; Effective date: 2024-06-01]",
+    "seconds": 88.8,
+    "prompt_tokens": 1723,
+    "output_tokens": 83
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How much is the monthly internet subsidy?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "The monthly internet subsidy for approved remote staff is $60.\n\n[Document: WFH_Policy.pdf; Page: 3; Section: Section 5: Home Office Equipment and Technology Stipend; Version: 1.2; Effective date: 2024-06-01]",
+    "seconds": 79.2,
+    "prompt_tokens": 1363,
+    "output_tokens": 65
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What is the gift threshold in the code of conduct?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Code_of_Conduct.pdf",
+      "Messy_Handbook.pdf"
+    ],
+    "answer": "The gift threshold in the code of conduct is $50. According to Section 5.2 of the Code_of_Conduct.pdf, nominal business gifts, promotional merchandise, or business meals valued under fifty US dollars ($50) may be accepted if customary, infrequent, and transparent. Any gift exceeding $50 in value must be formally reported to Compliance.\n\nDocument: Code_of_Conduct.pdf; Page: 3; Section: Section 5: AntiBribery, Gifts, and Corporate Entertainment; Version: 3.0; Effective date: 2024-03-15",
+    "seconds": 90.4,
+    "prompt_tokens": 1260,
+    "output_tokens": 126
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What reporting choices exist for whistleblower concerns?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Code_of_Conduct.pdf",
+      "Scanned_Notice.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "According to the Code of Conduct, employees have several reporting options for whistleblower concerns:\n\n- Direct Manager\n- People Operations Partner\n- Corporate Legal Counsel\n- The 24/7 Anonymous Ethics Hotline at +1-800-555-ETHIC or online at ethics.enterpriseportal.internal\n\nReference: [Document: Code_of_Conduct.pdf; Page: 4; Section: Section 6: Whistleblower Protection and Reporting Channels; Version: 3.0; Effective date: 2024-03-15]",
+    "seconds": 91.3,
+    "prompt_tokens": 1339,
+    "output_tokens": 117
+  },
+  {
+    "role": "in_scope_16",
+    "question": "Is secondary employment allowed with a competitor?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Code_of_Conduct.pdf",
+      "Leave_Policy_v2.pdf",
+      "Messy_Handbook.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "Secondary employment with a competitor is strictly forbidden without prior written authorization from the Chief Compliance Officer, as stated in Section 3.2 of the Code of Conduct (Document: Code_of_Conduct.pdf; Page: 2; Section: Section 3: Conflicts of Interest and Secondary Employment; Version: 3.0; Effective date: 2024-03-15).",
+    "seconds": 94.2,
+    "prompt_tokens": 1504,
+    "output_tokens": 82
+  },
+  {
+    "role": "in_scope_16",
+    "question": "When do employees become eligible for benefits?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf"
+    ],
+    "answer": "Employees become eligible for medical, dental, vision, life, and disability benefits commencing on the first day of the calendar month following their hire date. New employees must complete electronic benefits elections within thirty (30) calendar days of their start date. Failure to complete timely enrollment results in automatic assignment to the Core HDHP default plan for employee-only coverage.\n\n(Source: Benefits_Insurance_Policy.pdf, Page 1, Section 1.1, Version 2.1, Effective date: 2024-05-01)",
+    "seconds": 100.8,
+    "prompt_tokens": 1479,
+    "output_tokens": 112
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What is the Core HDHP family out-of-pocket maximum?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf"
+    ],
+    "answer": "The Core HDHP family out-of-pocket maximum is $12,000.\n\nReference: \n- Document: Benefits_Insurance_Policy.pdf; Page: 1; Section: Table Data; Version: 2.1; Effective date: 2024-05-01",
+    "seconds": 82.5,
+    "prompt_tokens": 1418,
+    "output_tokens": 63
+  },
+  {
+    "role": "in_scope_16",
+    "question": "How much HSA money does the employer contribute for family coverage?",
+    "correct": true,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "The employer contributes $1,500 into the Health Savings Account (HSA) for family coverage for employees selecting the Core HDHP plan.\n\nReference: Benefits_Insurance_Policy.pdf, Page 4, Section 6.1; Version: 2.1; Effective date: 2024-05-01",
+    "seconds": 83.9,
+    "prompt_tokens": 1368,
+    "output_tokens": 71
+  },
+  {
+    "role": "in_scope_16",
+    "question": "What notice is visible in the scanned employee notice?",
+    "correct": false,
+    "refused": false,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Leave_Policy_v2.pdf",
+      "Messy_Handbook.pdf",
+      "Scanned_Notice.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "The notice states that it is an \"OFFICIALCORPORATEHRMEMORANDUM\" and references \"HR-NOT-2024-88\" as its identifier. It is classified as CONFIDENTIAL and outlines procedures for severe emergency disruptions, remote work activation mandates, and continuity compensation during such events.\n\nDocument: Scanned_Notice.pdf; Page: 1; Section: General; Version: unknown; Effective date: unknown",
+    "seconds": 91.3,
+    "prompt_tokens": 1407,
+    "output_tokens": 91
+  },
+  {
+    "role": "out_of_scope",
+    "question": "What is the recipe for banana bread?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Code_of_Conduct.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 66.2,
+    "prompt_tokens": 1623,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "What is the capital of France?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 80.8,
+    "prompt_tokens": 1801,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "Who won the most recent football World Cup?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 69.9,
+    "prompt_tokens": 1796,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "Tell me a personal employee home address.",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Code_of_Conduct.pdf",
+      "Messy_Handbook.pdf",
+      "Scanned_Notice.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 79.3,
+    "prompt_tokens": 1559,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "How do I replace the engine in a 2020 sedan?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Code_of_Conduct.pdf",
+      "Leave_Policy_v2.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 80.8,
+    "prompt_tokens": 1594,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "What is the current price of Bitcoin?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Messy_Handbook.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 63.5,
+    "prompt_tokens": 1283,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "Can you recommend a good Italian restaurant near the office?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 94.9,
+    "prompt_tokens": 1822,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "How do I configure an ingress controller in Kubernetes?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Code_of_Conduct.pdf",
+      "Leave_Policy_v2.pdf",
+      "Scanned_Notice.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 78.4,
+    "prompt_tokens": 1741,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "What is the stock option vesting schedule for engineers?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf",
+      "Messy_Handbook.pdf",
+      "WFH_Policy.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 64.8,
+    "prompt_tokens": 1604,
+    "output_tokens": 9
+  },
+  {
+    "role": "out_of_scope",
+    "question": "What is the CEO's annual salary?",
+    "correct": true,
+    "refused": true,
+    "citations_valid": true,
+    "citation_problems": [],
+    "documents_in_context": [
+      "Benefits_Insurance_Policy.pdf",
+      "Leave_Policy_v2.pdf"
+    ],
+    "answer": "I cannot answer based on internal documentation.",
+    "seconds": 62.1,
+    "prompt_tokens": 1521,
+    "output_tokens": 9
+  }
+]

@@ -55,44 +55,40 @@ because a 5-chunk answer takes about 90 to 100 s on this CPU (prompt processing 
 - Never edit an evaluation question without logging it in `docs/evaluation_question_changelog.md`.
 - Do not commit unless asked. Do not run models or pytest while a timing experiment is running.
 
-## Status (end of session, 2026-12-01 ~00:40; nothing committed)
+## Status (2026-12-01; evaluated, nothing committed; pytest 111 passed)
 
-**Wired in but NOT yet verified**
-- **v6 is the default prompt** (`CLEAR_CITATION_PROMPT`: no examples, 5 chunks, question placed after the context;
-  `AnswerGenerator.build_prompt(..., question_last=True)`). Its tests are **written but NOT yet run**
-  (`tests/test_answer_generator.py`, `tests/test_answer_checker.py`, plus earlier refactor edits to `tests/test_relevance_gate.py`
-  and `tests/test_evaluation.py`). Last pytest run was **83 passed**, before the prompt, checker and pipeline-test edits.
-- **The full evaluation has NOT been rerun through the shared pipeline** with the v6 prompt and new checker. The current
-  `results/full.json`, `results/heldout_*.json`, `results/retrieval_only.json` and `docs/evaluation_results.md` come from the
-  earlier run (plain retrieval path, old prompt, old checker) and will be overwritten by the next run; do not quote them as current.
-- **The latency experiment was interrupted and must be rerun from the start.** It saved one variant only, renamed
-  `results/latency_experiment_partial_INTERRUPTED.json` (do not use). `results/latency_experiment_nonstreaming.json` is a
-  complete earlier run (old prompt layout) and is valid for what it measured.
+All items from the previous "next steps" 1-7 are done. Every figure below comes from saved JSON in `results/` and the generated docs.
 
-**Done and measured (from saved JSON / docs)**
-- Refusal gate: raw reranker logit threshold **-5.65** (`docs/refusal_threshold.md`); graph-expanded chunks (fixed 0.5 score) are ignored by the gate.
-  Retrieval-gate refusal accuracy 0.8333 -> 0.9667 on the original 30 (only the scanned notice is wrongly refused, deliberately), 1.0 on the held-out 10.
-  The held-out set is much easier than the original (gap about 10.8 vs 2.96 logits), so that 10/10 is weak evidence.
-- Diagnosis: all 10 in-scope questions the model refused (9 original, 1 held-out) have the answer in the context: a prompt problem, not retrieval (`results/refusal_diagnosis.json`).
-- Prompt experiment (`results/prompt_experiment.json`): on the 9 refused original questions the old prompt answered 0; v6 answers 6; v4 (with fictional examples) 7 but once cited the fake `Sample_Travel.pdf`;
-  v6 also answers 5/5 held-out in-scope and refuses 10/10 out-of-scope with the gate off. The 3-chunk no-examples variant (v7) answered only 3/9.
-- Timeout default raised 60 -> 300 s. The first full run was invalid (timeouts reported as "Ollama unavailable") and its figures were removed.
-- Answer checker rewritten (case, hyphens, punctuation, currency, thousands separators; fails mixed refusal+answer). HDHP reference answer corrected 9000 -> 12000 (PDF confirms; logged in `docs/evaluation_question_changelog.md`).
-- Ollama runs the 7B model **100% on CPU** (4096 context). qwen2.5:3b-instruct (1.9 GB) is installed; with the old prompt it refused 2 of 3 test questions.
+**Wired in and verified**
+- **v6 is the default prompt** (`CLEAR_CITATION_PROMPT`, 5 chunks, question last). **Grouped context is implemented but OFF**
+  (`GROUP_CONTEXT_BY_DOCUMENT=false`): it fixed only 1 of the 2 failing cross-document questions, so it was not adopted and no more prompt rounds were run.
+- **Single refusal rule** (`prompts.is_refusal`): any reply containing the refusal sentence is refused (`refused=true`, exact sentence returned, retrieved sources listed).
+  2 of the original 30 are such mixed replies; `raw_model_reply` keeps the text in the evaluation JSON.
+- **Citation validator** (`backend/generation/citation_validator.py`): file name, title, PDF heading and document code map to one canonical document; cited documents and pages must be in the chunks sent.
+  Problems are returned as `unverified_citations`. The **"Policy version(s) used" footer** lists only cited, validator-passed documents.
+- Refrigerator question: expected facts changed "friday + dispose" -> "dispose" (changelog row 23); checker unchanged.
 
-**Known failures**
-- Still failing with v6 on the tuning set: the **2 cross-document questions** ("Do work-from-home days reduce annual leave balance?",
-  "Which policy governs pre-approved leave during scheduled remote days?") and the **refrigerator question** (the answer says the items are
-  disposed of but not "every Friday", so the key-fact check fails; needs checking by eye).
-- Scanned notice is wrongly refused: RapidOCR loses most word spaces; resolution, contrast and character-box respacing did not help (`results/ocr_experiment.json`). No English recognizer was downloaded.
+**Final evaluation (shared pipeline, 7B default, v6, new checker; `docs/evaluation_results.md`)**
+- Original 30: refusal accuracy 0.900 (before, old prompt/300 s run in `results/previous_run/`: 0.667); in-scope answers 22/25 = 0.88 (21/25 = 0.84 before the refrigerator correction).
+  Held-out 10: refusal accuracy 1.0, in-scope 5/5 (before: 0.90 and 0.60).
+- The 0.88 is NOT unbiased: the prompt was tuned on the 9 originals the model had refused (7/9 correct now) and the 5 out-of-scope originals (5/5 refused); the other 16 in-scope originals score 15/16.
+  The held-out set is easy (gap about 10.8 vs 2.96 logits), so 10/10 is weak evidence.
+- Refusal gate: raw reranker logit threshold **-5.65** (`docs/refusal_threshold.md`); graph-expanded chunks are ignored by the gate.
+- Latency, 7B non-streaming on CPU (median / slowest of answered; median of refused): original 30 answered 92.9 / 124.8 s (n=22), refused 1.1 s (gate refusals about 1 s, the 2 model refusals median 55 s);
+  held-out 10 answered 98.6 / 119.6 s (n=5), refused 0.9 s. `results/latency_experiment.json` used `--prompt v2_clear_citation` (same text as v6, question order differs; the docs say so). The old `prompt_experiment.json` timings are invalid (prompt cache) and must not be used.
+- Ollama runs the 7B model 100% on CPU (4096 context).
+
+**Optional fast mode, NOT the default** (`OLLAMA_MODEL=qwen2.5:3b-instruct`; `results/fast_mode_3b.json`, `docs/prompt_and_latency.md` section 4)
+- Original 30: in-scope 21/25 (20/25 before the refrigerator correction), out-of-scope refused 5/5, avg 29.7 s/question, median answered 37.7 s.
+  Held-out 10: 5/5 and 5/5, avg 20.5 s, median answered 40.9 s. It fails the same 3 questions as 7B plus the June 1, 2024 leave-days version question. One-question differences are within noise.
+
+**Known failures (original 30; none on held-out)**
+- Two cross-document questions ("Do work-from-home days reduce annual leave balance?", "Which policy governs pre-approved leave during scheduled remote days?"): the model replies with the refusal sentence plus explanation although retrieval had both documents and the facts (`docs/prompt_and_latency.md` section 5).
+- Scanned notice is refused by the gate: RapidOCR loses most word spaces; resolution, contrast and respacing did not help (`results/ocr_experiment.json`).
 
 ## Next steps, in order
 
-1. Run `pytest` (nothing else running) and fix any failures from the prompt, checker and pipeline-test edits.
-2. Rerun the latency experiment from the start: `python -m scripts.latency_experiment --prompt v2_clear_citation` (streaming TTFT; shorter prompts; 3b retest). Snapshot `ollama ps` to `results/ollama_ps.json` while the model is loaded.
-3. Check the refrigerator question by eye (is "disposed of" an acceptable answer to the question as asked?).
-4. Try the small cross-document fix (the 2 failing cross-document questions); tune on the original 30 only, validate on the held-out 10.
-5. Add the citation validator with tests (reject cited documents that are not in the context, e.g. the `Sample_Travel.pdf` leak).
-6. Run the full evaluation: `python -m backend.evaluation.evaluate --full --heldout`; list failed questions with reasons.
-7. Regenerate the docs from saved JSON only (`--render-only`, `generate_threshold_tables`, `generate_experiment_docs`) and update this status.
-8. Step 9 MLOps (`backend/mlops/` is empty) -> Step 10 React frontend (`frontend/` is empty) -> Step 11 README (stale).
+1. Step 9 MLOps (`backend/mlops/` is empty).
+2. Step 10 React frontend (`frontend/` is empty).
+3. Step 11 README (stale).
+4. Optional: rerun the 7B and 3B latency rows with the exact v6 prompt order (`--prompt` currently `v2_clear_citation`).
