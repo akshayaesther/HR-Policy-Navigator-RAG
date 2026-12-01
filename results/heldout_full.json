@@ -1,0 +1,614 @@
+{
+  "mode": "heldout-full",
+  "metrics": {
+    "hybrid+rerank_full": {
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "citation_accuracy": 1.0,
+      "refusal_accuracy": 1.0,
+      "generation_errors": 0,
+      "answer_correctness": 1.0,
+      "average_latency_ms": 49831.74,
+      "questions": [
+        {
+          "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
+          "type": "version",
+          "reference_answer": "Version 1.0 allowed up to five consecutive paid working days for immediate family members.",
+          "answer": "Under the original leave policy (Version 1.0), employees were entitled to up to five (5) consecutive paid working days of bereavement leave for immediate family members.\n\nReference: [Document: Leave_Policy_v1.pdf; Page: 4; Section: Section 6: Parental, Bereavement, and Civic Duty Leave; Version: 1.0; Effective date: 2024-01-01]\n\nPolicy version(s) used: Leave_Policy_v1.pdf, version 1.0, effective 2024-01-01.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 5.1895,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 119600.7,
+          "prompt_tokens_estimate": 1703,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 4,
+              "score": 5.1895,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": -1.9225,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 2,
+              "score": -4.0478,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": -4.5503,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -5.3617,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "If an employee works remotely abroad without approval, what happens to their annual leave balance?",
+          "type": "cross-document",
+          "reference_answer": "The unauthorized remote days are classified as unapproved absence and deducted from the paid annual leave balance.",
+          "answer": "If an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If annual leave balance is zero, payroll deduction shall occur immediately.\n\nReference: \n[Document: WFH_Policy.pdf; Page: 2; Section: Section 4: Cross-Document Interaction and Leave Policy Override; Version: 1.2; Effective date: 2024-06-01]\n\nPolicy version(s) used: WFH_Policy.pdf, version 1.2, effective 2024-06-01.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.6549,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 98616.4,
+          "prompt_tokens_estimate": 1468,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 2.6549,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -2.9074,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -6.4287,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -8.1915,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -8.2008,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How much is the annual wellness reimbursement?",
+          "type": "keyword",
+          "reference_answer": "Employees can claim up to $500 annually for eligible wellness activities.",
+          "answer": "Employees are eligible for up to $500 annually for eligible wellness activities, including gym memberships, marathon registrations, fitness trackers, and registered mindfulness apps.\n\nReference: [Document: Benefits_Insurance_Policy.pdf; Page: 4; Section: Section 6: Health Savings Accounts (HSA) & Wellness Stipends; Version: 2.1; Effective date: 2024-05-01]\n\nPolicy version(s) used: Benefits_Insurance_Policy.pdf, version 2.1, effective 2024-05-01.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 6.4174,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 82846.3,
+          "prompt_tokens_estimate": 1150,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": 6.4174,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -2.8498,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -4.3482,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -5.1143,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -5.5818,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Who must pre-clear a gift to a government official?",
+          "type": "semantic",
+          "reference_answer": "Gifts, meals or hospitality for government officials require prior written pre-clearance from the General Counsel.",
+          "answer": "According to the Code_of_Conduct.pdf document on page 3, Section 5.3, providing any gift, meal, or travel hospitality to government officials or regulators requires prior written preclearance from the General Counsel.\n\nDocument Citation: Code_of_Conduct.pdf; Page: 3; Section: Section 5: AntiBribery, Gifts, and Corporate Entertainment; Version: 3.0; Effective date: 2024-03-15\n\nPolicy version(s) used: Code_of_Conduct.pdf, version 3.0, effective 2024-03-15.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 1.6574,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 102530.2,
+          "prompt_tokens_estimate": 1705,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": 1.6574,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.6551,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -10.9291,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -10.9975,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.0561,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What is the per diem meal limit for domestic travel?",
+          "type": "keyword",
+          "reference_answer": "Per diem meal limits are fixed at sixty-five dollars per day for domestic travel.",
+          "answer": "The per diem meal limit for domestic travel is sixty-five dollars per day.\n\nReference: [Document: Messy_Handbook.pdf; Page: 2; Section: SECTION 7: TRAVEL REIMBURSEMENTS SCHEDULE; Version: unknown; Effective date: unknown]",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.3337,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 90067.1,
+          "prompt_tokens_estimate": 1469,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": 4.3337,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -3.5356,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": -9.447,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.2155,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.2464,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What is the current price of Bitcoin?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -10.7801,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1068.7,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -10.7801,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -10.8935,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -10.9597,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.0046,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.0088,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Can you recommend a good Italian restaurant near the office?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.1083,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1053.9,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.1083,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.117,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.1214,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.131,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.147,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "How do I configure an ingress controller in Kubernetes?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.3033,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 927.8,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.3033,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 2,
+              "score": -11.3048,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.3048,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.3057,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.3097,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the stock option vesting schedule for engineers?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.0202,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 872.2,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.0202,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.11,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -11.2127,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -11.2234,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.2253,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the CEO's annual salary?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -9.1758,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 734.0,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.1758,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -9.3689,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -9.3824,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -9.9203,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -10.3187,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

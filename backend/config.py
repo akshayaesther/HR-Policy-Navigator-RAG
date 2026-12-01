@@ -39,14 +39,20 @@ class Settings(BaseSettings):
     bm25_top_k: int = 10
     vector_top_k: int = 10
     reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    relevance_score_threshold: float = 0.1
+    # Raw cross-encoder logit (not a probability); refuse when the best score is below it.
+    relevance_score_threshold: float = -5.65
     graph_expanded_chunk_cap: int = 6
 
     # Generation (Ollama)
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
     ollama_temperature: float = 0.0
-    ollama_request_timeout: float = 60.0
+    # Gather each document's chunks under one "=== Source N: file ===" label in the prompt (see docs).
+    group_context_by_document: bool = False
+    # CPU-only 7B generation of a 5-chunk answer measured ~90 s on the dev laptop, so 60 s
+    # timed out on normal questions. 300 s leaves ~3x headroom; a timeout is reported as
+    # "still generating, try again", not as "Ollama unavailable".
+    ollama_request_timeout: float = 300.0
 
     model_config = SettingsConfigDict(
         env_file=".env",

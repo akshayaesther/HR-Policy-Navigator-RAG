@@ -1,0 +1,312 @@
+{
+  "questions": [
+    "How many annual leave days do full-time employees receive?",
+    "What is the Core HDHP family out-of-pocket maximum?",
+    "How does the leave policy interact with unauthorized remote work?"
+  ],
+  "variants": [
+    {
+      "variant": "full-5",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 5,
+      "truncate_chars": null,
+      "options": {},
+      "prompt": "v2_clear_citation",
+      "avg_ttft_s": 86.7,
+      "avg_total_s": 116.8,
+      "correct": "3/3",
+      "questions": [
+        {
+          "ttft_s": 97.0,
+          "total_s": 128.1,
+          "prompt_tokens": 1463,
+          "output_tokens": 122,
+          "answer": "According to the document \"Enterprise Leave & Absence Policy (Revised)\" on Page 1, Section 1.1, under Version 2.0 effective April 1, 2025, the standard paid annual leave entitlement for all full-time permanent employees is increased to exactly twenty-four (24) paid annual leave days per calendar year.\n\nDocument: Enterprise Leave & Absence Policy (Revised); Page: 1; Section: Modernized Workforce Wellbeing Framework; Version: 2.0; Effective Date: 2025-04-01",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 72.1,
+          "total_s": 87.8,
+          "prompt_tokens": 1438,
+          "output_tokens": 63,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.\n\nReference: [Document: Benefits_Insurance_Policy.pdf; Page: 1; Section: Table Data; Version: 2.1; Effective date: 2024-05-01]",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 90.9,
+          "total_s": 134.4,
+          "prompt_tokens": 1681,
+          "output_tokens": 153,
+          "answer": "According to the WFH_Policy.pdf, Section 4.2 CRITICAL OVERRIDE RULE, if an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If the annual leave balance is zero, payroll deduction shall occur immediately.\n\nDocument: WFH_Policy.pdf; Page: 2; Section: Section 4: Cross-Document Interaction and Leave Policy Override; Version: 1.2; Effective date: 2024-06-01",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": true,
+          "refused": false
+        }
+      ]
+    },
+    {
+      "variant": "top-3",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 3,
+      "truncate_chars": null,
+      "options": {},
+      "prompt": "v2_clear_citation",
+      "avg_ttft_s": 47.9,
+      "avg_total_s": 73.0,
+      "correct": "2/3",
+      "questions": [
+        {
+          "ttft_s": 50.3,
+          "total_s": 75.4,
+          "prompt_tokens": 1043,
+          "output_tokens": 111,
+          "answer": "According to the document Leave_Policy_v2.pdf, Section 2.1 on page 1, effective April 1, 2025, the standard paid annual leave entitlement for all full-time permanent employees is increased to exactly twenty-four (24) paid annual leave days per calendar year.\n\nDocument: Leave_Policy_v2.pdf; Page: 1; Section: Revised Annual Paid Leave Entitlement (24 Days); Version: 2.0; Effective date: 2025-04-01",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 41.6,
+          "total_s": 56.0,
+          "prompt_tokens": 950,
+          "output_tokens": 63,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.\n\nReference:\n[Document: Benefits_Insurance_Policy.pdf; Page: 1; Section: Table Data; Version: 2.1; Effective date: 2024-05-01]",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 51.7,
+          "total_s": 87.5,
+          "prompt_tokens": 1145,
+          "output_tokens": 148,
+          "answer": "The leave policy interacts with unauthorized remote work through a critical override rule specified in Section 4.2 of the WFH_Policy.pdf document (Version 1.2, Effective date: 2024-06-01).\n\nAccording to the policy, if an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If the annual leave balance is zero, payroll deduction shall occur immediately.\n\nI cannot answer based on internal documentation.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": false,
+          "refused": false
+        }
+      ]
+    },
+    {
+      "variant": "top-3-trunc",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 3,
+      "truncate_chars": 600,
+      "options": {},
+      "prompt": "v2_clear_citation",
+      "avg_ttft_s": 39.4,
+      "avg_total_s": 49.8,
+      "correct": "1/3",
+      "questions": [
+        {
+          "ttft_s": 37.1,
+          "total_s": 50.6,
+          "prompt_tokens": 830,
+          "output_tokens": 55,
+          "answer": "I cannot answer based on internal documentation.\nThe provided documents do not specify the exact number of annual leave days for full-time employees. They discuss health and wellness days, recharge days, and leave rollover limits, but do not provide information on the total annual leave allocation.",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": false,
+          "refused": false
+        },
+        {
+          "ttft_s": 41.8,
+          "total_s": 57.6,
+          "prompt_tokens": 886,
+          "output_tokens": 63,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.\n\nReference: [Document: Benefits_Insurance_Policy.pdf; Page: 1; Section: Table Data; Version: 2.1; Effective date: 2024-05-01]",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 39.4,
+          "total_s": 41.2,
+          "prompt_tokens": 847,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": false,
+          "refused": true
+        }
+      ]
+    },
+    {
+      "variant": "top-3-trunc-short",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 3,
+      "truncate_chars": 600,
+      "options": {},
+      "prompt": "compact",
+      "avg_ttft_s": 38.3,
+      "avg_total_s": 43.7,
+      "correct": "1/3",
+      "questions": [
+        {
+          "ttft_s": 39.4,
+          "total_s": 41.5,
+          "prompt_tokens": 700,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": false,
+          "refused": true
+        },
+        {
+          "ttft_s": 38.7,
+          "total_s": 51.0,
+          "prompt_tokens": 756,
+          "output_tokens": 54,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000. This information can be found on page 1 of the Benefits_Insurance_Policy document, specifically in the table data section for the Core HDHP + HSA plan tier.",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 36.8,
+          "total_s": 38.7,
+          "prompt_tokens": 721,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": false,
+          "refused": true
+        }
+      ]
+    },
+    {
+      "variant": "top-3-trunc-short-ctx2048",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 3,
+      "truncate_chars": 600,
+      "options": {
+        "num_ctx": 2048
+      },
+      "prompt": "compact",
+      "avg_ttft_s": 42.0,
+      "avg_total_s": 47.3,
+      "correct": "1/3",
+      "questions": [
+        {
+          "ttft_s": 51.9,
+          "total_s": 53.7,
+          "prompt_tokens": 704,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": false,
+          "refused": true
+        },
+        {
+          "ttft_s": 37.7,
+          "total_s": 50.1,
+          "prompt_tokens": 756,
+          "output_tokens": 54,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000. This information can be found on page 1 of the Benefits_Insurance_Policy document, specifically in the table data section for the Core HDHP + HSA plan tier.",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 36.3,
+          "total_s": 38.1,
+          "prompt_tokens": 720,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": false,
+          "refused": true
+        }
+      ]
+    },
+    {
+      "variant": "3b:full-5",
+      "model": "qwen2.5:3b-instruct",
+      "chunks": 5,
+      "truncate_chars": null,
+      "options": {},
+      "prompt": "v2_clear_citation",
+      "avg_ttft_s": 39.0,
+      "avg_total_s": 45.6,
+      "correct": "3/3",
+      "questions": [
+        {
+          "ttft_s": 43.2,
+          "total_s": 45.5,
+          "prompt_tokens": 1460,
+          "output_tokens": 21,
+          "answer": "Full-time employees receive 24 paid annual leave days per calendar year under the revised leave policy.",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 34.5,
+          "total_s": 36.6,
+          "prompt_tokens": 1437,
+          "output_tokens": 19,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 39.4,
+          "total_s": 54.6,
+          "prompt_tokens": 1678,
+          "output_tokens": 120,
+          "answer": "The leave policy interacts with unauthorized remote work through a critical override rule. If an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If annual leave balance is zero, payroll deduction shall occur immediately. This override rule takes precedence over the standard annual leave entitlements defined in Section 2 of the Leave Policy.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": true,
+          "refused": false
+        }
+      ]
+    },
+    {
+      "variant": "3b:top-3-trunc-short",
+      "model": "qwen2.5:3b-instruct",
+      "chunks": 3,
+      "truncate_chars": 600,
+      "options": {},
+      "prompt": "compact",
+      "avg_ttft_s": 18.7,
+      "avg_total_s": 22.4,
+      "correct": "1/3",
+      "questions": [
+        {
+          "ttft_s": 18.1,
+          "total_s": 22.3,
+          "prompt_tokens": 703,
+          "output_tokens": 39,
+          "answer": "Based on the information provided in Section 3 of the Leave_Policy_v2.pdf, full-time employees are allocated twelve (12) fully paid health and wellness days per calendar year.",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": false,
+          "refused": false
+        },
+        {
+          "ttft_s": 19.2,
+          "total_s": 24.9,
+          "prompt_tokens": 760,
+          "output_tokens": 49,
+          "answer": "The Core HDHP plan tier for families has an out-of-pocket maximum of $12,000. This information can be found in the table data section of the Benefits_Insurance_Policy.pdf document, on page 1.",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 18.8,
+          "total_s": 20.0,
+          "prompt_tokens": 719,
+          "output_tokens": 9,
+          "answer": "I cannot answer based on internal documentation.",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": false,
+          "refused": true
+        }
+      ]
+    }
+  ]
+}

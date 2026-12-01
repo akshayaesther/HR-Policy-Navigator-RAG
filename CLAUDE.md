@@ -8,19 +8,25 @@ the answer it refuses with exactly: `I cannot answer based on internal documenta
 
 ## Stack
 
-- Windows, 16 GB RAM, **zero paid APIs** (everything runs locally).
+- Windows, 16 GB RAM, CPU only (Intel UHD graphics, not used by Ollama), **zero paid APIs**.
 - Backend: FastAPI, Pydantic v2, pydantic-settings (`backend/config.py` + `.env`).
 - Ingestion: PyMuPDF + RapidOCR (scanned pages), cleaner, version/effective-date metadata.
 - Embeddings: sentence-transformers `all-MiniLM-L6-v2`; persistent ChromaDB.
 - Retrieval: BM25Plus (`rank_bm25`), hand-written RRF (k=60), cross-encoder reranker
   (`cross-encoder/ms-marco-MiniLM-L-6-v2`), cross-document policy graph.
-- Generation: Ollama, model from `.env` (`qwen2.5:7b-instruct`), non-streaming HTTP.
+- Generation: Ollama, model from `.env` (`qwen2.5:7b-instruct`, default; `qwen2.5:3b-instruct` is also installed), non-streaming HTTP.
 - Frontend (planned): React + Vite + Tailwind in `frontend/`.
 
 ## Layout
 
-`backend/{ingestion,embeddings,retrieval,generation,models,evaluation,mlops}`, `backend/main.py` (API),
-`scripts/`, `tests/`, `docs/evaluation_results.md`, `results/*.json`, sample PDFs in `backend/data/documents`.
+- `backend/main.py` API; `backend/pipeline.py` is the **single question-answering pipeline** (`run_ask_pipeline`) used by
+  both `/ask` and the evaluation (versions, as_of_date, graph expansion, relevance gate, generation, citations).
+- `backend/retrieval/relevance_gate.py` the one refusal gate (`decide_refusal`); `backend/generation/prompts.py` prompt variants.
+- `backend/evaluation/`: `evaluate.py`, `answer_checker.py`, `questions.json` (original 30), `heldout_questions.json` (10).
+- `scripts/`: `collect_gate_signals`, `generate_threshold_tables`, `diagnose_refusals`, `prompt_experiment`,
+  `latency_experiment`, `ocr_experiment`, `generate_experiment_docs`, `make_sample_docs`, `ingest_docs`.
+- `docs/`: `evaluation_results.md`, `refusal_threshold.md`, `evaluation_question_changelog.md`, `prompt_and_latency.md` (not generated yet).
+- `results/*.json` are experiment outputs; docs tables are generated from them (never typed by hand).
 
 ## Run
 
@@ -28,11 +34,15 @@ the answer it refuses with exactly: `I cannot answer based on internal documenta
 .\.venv\Scripts\Activate.ps1
 uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000   # docs at /docs
 pytest                                                            # full suite (~2 min)
-python -m backend.evaluation.evaluate                             # evaluation (check --help for flags)
-python -m scripts.make_sample_docs                                # regenerate sample PDFs
+python -m backend.evaluation.evaluate --full --heldout            # full evaluation (about an hour, needs Ollama)
+python -m backend.evaluation.evaluate --render-only               # rebuild docs/evaluation_results.md from saved JSON
+python -m scripts.generate_threshold_tables                       # refresh generated tables in docs/refusal_threshold.md
+python -m scripts.generate_experiment_docs                        # build docs/prompt_and_latency.md from saved JSON
 ```
 
-Ollama must be running locally for `/ask` generation (503 if unreachable, 502 on bad response).
+Ollama must be running locally for `/ask`. `/ask` returns 504 "still generating, try again" on a timeout,
+503 "unavailable" when Ollama cannot be reached, 502 on a bad response. `OLLAMA_REQUEST_TIMEOUT` defaults to 300 s
+because a 5-chunk answer takes about 90 to 100 s on this CPU (prompt processing about 19 tokens/s, generation about 4 tokens/s).
 
 ## Rules
 
@@ -40,17 +50,45 @@ Ollama must be running locally for `/ask` generation (503 if unreachable, 502 on
 - Tests always use temporary storage (`tmp_path`, monkeypatched settings) — never the real vectorstore.
 - Settings live in `config.py` and `.env` (mirror new ones in `.env.example`); no hard-coded tunables.
 - Never invent features, metrics or results; report only what was actually run.
-- Keep the exact refusal sentence; citations must include document, page and version.
+- Keep the exact refusal sentence; citations must include document, page and version when the document has them.
+- Tune on the original 30 questions only; validate on the held-out 10 and report both separately.
+- Never edit an evaluation question without logging it in `docs/evaluation_question_changelog.md`.
+- Do not commit unless asked. Do not run models or pytest while a timing experiment is running.
 
-## Status
+## Status (2026-12-01; evaluated, nothing committed; pytest 111 passed)
 
-- Done (Steps 1–8, first pass): setup and sample docs, messy-PDF ingestion with OCR, embeddings/Chroma/BM25,
-  hybrid retrieval + rerank, Ollama generation and API, policy versioning with as-of-date retrieval,
-  cross-document links (policy graph), first evaluation (30 questions, `docs/evaluation_results.md`).
-- Last pytest run: 45 passed (~120 s).
-- Known Step 8 issues: refusal accuracy 0.833 — the 0.1 reranker threshold wrongly refuses 5 in-scope
-  questions; scanned-notice question is missed by dense/BM25/hybrid; full answer latency ~43 s average.
-- Git: evaluation, policy graph, their tests, `docs/`, `results/` and several modified files are still
-  **uncommitted**; `scanned_page3_300.png` in the root is a stray file.
-- Remaining: fix Step 8 evaluation problems → Step 9 MLOps (`backend/mlops/` is empty) →
-  Step 10 React frontend (`frontend/` is empty) → Step 11 README (currently stale).
+All items from the previous "next steps" 1-7 are done. Every figure below comes from saved JSON in `results/` and the generated docs.
+
+**Wired in and verified**
+- **v6 is the default prompt** (`CLEAR_CITATION_PROMPT`, 5 chunks, question last). **Grouped context is implemented but OFF**
+  (`GROUP_CONTEXT_BY_DOCUMENT=false`): it fixed only 1 of the 2 failing cross-document questions, so it was not adopted and no more prompt rounds were run.
+- **Single refusal rule** (`prompts.is_refusal`): any reply containing the refusal sentence is refused (`refused=true`, exact sentence returned, retrieved sources listed).
+  2 of the original 30 are such mixed replies; `raw_model_reply` keeps the text in the evaluation JSON.
+- **Citation validator** (`backend/generation/citation_validator.py`): file name, title, PDF heading and document code map to one canonical document; cited documents and pages must be in the chunks sent.
+  Problems are returned as `unverified_citations`. The **"Policy version(s) used" footer** lists only cited, validator-passed documents.
+- Refrigerator question: expected facts changed "friday + dispose" -> "dispose" (changelog row 23); checker unchanged.
+
+**Final evaluation (shared pipeline, 7B default, v6, new checker; `docs/evaluation_results.md`)**
+- Original 30: refusal accuracy 0.900 (before, old prompt/300 s run in `results/previous_run/`: 0.667); in-scope answers 22/25 = 0.88 (21/25 = 0.84 before the refrigerator correction).
+  Held-out 10: refusal accuracy 1.0, in-scope 5/5 (before: 0.90 and 0.60).
+- The 0.88 is NOT unbiased: the prompt was tuned on the 9 originals the model had refused (7/9 correct now) and the 5 out-of-scope originals (5/5 refused); the other 16 in-scope originals score 15/16.
+  The held-out set is easy (gap about 10.8 vs 2.96 logits), so 10/10 is weak evidence.
+- Refusal gate: raw reranker logit threshold **-5.65** (`docs/refusal_threshold.md`); graph-expanded chunks are ignored by the gate.
+- Latency, 7B non-streaming on CPU (median / slowest of answered; median of refused): original 30 answered 92.9 / 124.8 s (n=22), refused 1.1 s (gate refusals about 1 s, the 2 model refusals median 55 s);
+  held-out 10 answered 98.6 / 119.6 s (n=5), refused 0.9 s. `results/latency_experiment.json` used `--prompt v2_clear_citation` (same text as v6, question order differs; the docs say so). The old `prompt_experiment.json` timings are invalid (prompt cache) and must not be used.
+- Ollama runs the 7B model 100% on CPU (4096 context).
+
+**Optional fast mode, NOT the default** (`OLLAMA_MODEL=qwen2.5:3b-instruct`; `results/fast_mode_3b.json`, `docs/prompt_and_latency.md` section 4)
+- Original 30: in-scope 21/25 (20/25 before the refrigerator correction), out-of-scope refused 5/5, avg 29.7 s/question, median answered 37.7 s.
+  Held-out 10: 5/5 and 5/5, avg 20.5 s, median answered 40.9 s. It fails the same 3 questions as 7B plus the June 1, 2024 leave-days version question. One-question differences are within noise.
+
+**Known failures (original 30; none on held-out)**
+- Two cross-document questions ("Do work-from-home days reduce annual leave balance?", "Which policy governs pre-approved leave during scheduled remote days?"): the model replies with the refusal sentence plus explanation although retrieval had both documents and the facts (`docs/prompt_and_latency.md` section 5).
+- Scanned notice is refused by the gate: RapidOCR loses most word spaces; resolution, contrast and respacing did not help (`results/ocr_experiment.json`).
+
+## Next steps, in order
+
+1. Step 9 MLOps (`backend/mlops/` is empty).
+2. Step 10 React frontend (`frontend/` is empty).
+3. Step 11 README (stale).
+4. Optional: rerun the 7B and 3B latency rows with the exact v6 prompt order (`--prompt` currently `v2_clear_citation`).

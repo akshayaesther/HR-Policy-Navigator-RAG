@@ -1,0 +1,185 @@
+{
+  "question": "What notice is visible in the scanned employee notice?",
+  "variants": [
+    {
+      "dpi": 150,
+      "preprocess": false,
+      "characters": 2530,
+      "words": 90,
+      "avg_word_length": 27.1,
+      "words_over_18_chars": 46,
+      "page_scores": [
+        -6.8325,
+        -9.1611,
+        -8.5403
+      ],
+      "best_page_score": -6.8325,
+      "page1_score": -6.8325
+    },
+    {
+      "dpi": 150,
+      "preprocess": true,
+      "characters": 2407,
+      "words": 103,
+      "avg_word_length": 22.4,
+      "words_over_18_chars": 46,
+      "page_scores": [
+        -8.1573,
+        -7.3159,
+        -8.4228
+      ],
+      "best_page_score": -7.3159,
+      "page1_score": -8.1573
+    },
+    {
+      "dpi": 200,
+      "preprocess": false,
+      "characters": 2600,
+      "words": 84,
+      "avg_word_length": 30.0,
+      "words_over_18_chars": 46,
+      "page_scores": [
+        -6.8859,
+        -8.7773,
+        -8.5792
+      ],
+      "best_page_score": -6.8859,
+      "page1_score": -6.8859
+    },
+    {
+      "dpi": 200,
+      "preprocess": true,
+      "characters": 2453,
+      "words": 85,
+      "avg_word_length": 27.9,
+      "words_over_18_chars": 48,
+      "page_scores": [
+        -6.4852,
+        -9.041,
+        -8.3232
+      ],
+      "best_page_score": -6.4852,
+      "page1_score": -6.4852
+    },
+    {
+      "dpi": 300,
+      "preprocess": false,
+      "characters": 2675,
+      "words": 88,
+      "avg_word_length": 29.4,
+      "words_over_18_chars": 53,
+      "page_scores": [
+        -6.9309,
+        -8.7982,
+        -8.3817
+      ],
+      "best_page_score": -6.9309,
+      "page1_score": -6.9309
+    },
+    {
+      "dpi": 300,
+      "preprocess": true,
+      "characters": 2382,
+      "words": 91,
+      "avg_word_length": 25.2,
+      "words_over_18_chars": 44,
+      "page_scores": [
+        -8.1732,
+        -9.0315,
+        -8.477
+      ],
+      "best_page_score": -8.1732,
+      "page1_score": -8.1732
+    },
+    {
+      "dpi": 400,
+      "preprocess": false,
+      "characters": 2680,
+      "words": 109,
+      "avg_word_length": 23.6,
+      "words_over_18_chars": 48,
+      "page_scores": [
+        -7.068,
+        -8.7583,
+        -8.8627
+      ],
+      "best_page_score": -7.068,
+      "page1_score": -7.068
+    },
+    {
+      "dpi": 400,
+      "preprocess": true,
+      "characters": 2571,
+      "words": 119,
+      "avg_word_length": 20.6,
+      "words_over_18_chars": 43,
+      "page_scores": [
+        -6.3676,
+        -8.5027,
+        -8.7649
+      ],
+      "best_page_score": -6.3676,
+      "page1_score": -6.3676
+    },
+    {
+      "dpi": 600,
+      "preprocess": false,
+      "characters": 2697,
+      "words": 99,
+      "avg_word_length": 26.3,
+      "words_over_18_chars": 52,
+      "page_scores": [
+        -7.6095,
+        -9.6866,
+        -6.086
+      ],
+      "best_page_score": -6.086,
+      "page1_score": -7.6095
+    },
+    {
+      "dpi": 600,
+      "preprocess": true,
+      "characters": 2648,
+      "words": 132,
+      "avg_word_length": 19.1,
+      "words_over_18_chars": 42,
+      "page_scores": [
+        -5.84,
+        -9.0304,
+        -3.5486
+      ],
+      "best_page_score": -3.5486,
+      "page1_score": -5.84
+    },
+    {
+      "dpi": 300,
+      "preprocess": "return_word_box + char-gap spacing (gap > 0.15 x median char width)",
+      "characters": 3765,
+      "words": 1173,
+      "avg_word_length": 2.2,
+      "words_over_18_chars": 0,
+      "page_scores": [
+        -10.4689,
+        -10.5495,
+        -10.8236
+      ],
+      "best_page_score": -10.4689,
+      "page1_score": -10.4689
+    },
+    {
+      "dpi": 300,
+      "preprocess": "return_word_box + char-gap spacing (gap > 0.3 x median char width)",
+      "characters": 3263,
+      "words": 675,
+      "avg_word_length": 3.8,
+      "words_over_18_chars": 5,
+      "page_scores": [
+        -9.3441,
+        -10.3429,
+        -2.5315
+      ],
+      "best_page_score": -2.5315,
+      "page1_score": -9.3441
+    }
+  ]
+}

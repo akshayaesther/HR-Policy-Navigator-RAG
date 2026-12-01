@@ -85,7 +85,7 @@ def test_ask_returns_document_page_section_citations(
 
     class MockGenerator:
         def generate(self, query: str, chunks: list[SearchResult]) -> str:
-            return "Employees receive 20 paid annual leave days."
+            return f"Employees receive 20 paid annual leave days ({chunks[0].source}, page {chunks[0].page})."
 
     monkeypatch.setattr(main_module, "get_answer_generator", lambda: MockGenerator())
 
@@ -96,7 +96,7 @@ def test_ask_returns_document_page_section_citations(
 
     assert response.status_code == 200
     data = response.json()
-    assert data["answer"].startswith("Employees receive 20 paid annual leave days.")
+    assert data["answer"].startswith("Employees receive 20 paid annual leave days (Leave_Policy.pdf, page 2).")
     assert "version 1.0, effective 2024-01-01" in data["answer"]
     assert data["citations"] == [
         {

@@ -1,0 +1,2405 @@
+{
+  "note": "Optional and **not the default**: `OLLAMA_MODEL=qwen2.5:3b-instruct` in `.env` switches to it. Same pipeline, gate, prompt (v6, grouping off) and mechanical key-fact checker as the 7B evaluation; only the model differs. Out-of-scope 'refused' counts the exact refusal sentence from the gate or the model. Latency is wall-clock per question including retrieval, non-streaming, on this CPU. Small samples (25 + 5 original, 5 + 5 held-out): differences of one question are within noise.",
+  "models": [
+    {
+      "model": "qwen2.5:7b-instruct",
+      "label": "original 30, default",
+      "in_scope_correct": "22/25",
+      "out_of_scope_refused": "5/5",
+      "generation_errors": 0,
+      "in_scope_correct_before_refrigerator_fix": "21/25",
+      "avg_latency_s": 71.9,
+      "avg_in_scope_latency_s": 86.0,
+      "failed_in_scope": [
+        "Do work-from-home days reduce annual leave balance?",
+        "Which policy governs pre-approved leave during scheduled remote days?",
+        "What notice is visible in the scanned employee notice?"
+      ]
+    },
+    {
+      "model": "qwen2.5:3b-instruct",
+      "label": "original 30, fast mode",
+      "in_scope_correct": "21/25",
+      "out_of_scope_refused": "5/5",
+      "generation_errors": 0,
+      "in_scope_correct_before_refrigerator_fix": "20/25",
+      "avg_latency_s": 29.7,
+      "avg_in_scope_latency_s": 35.5,
+      "failed_in_scope": [
+        "How many annual leave days were allowed on June 1, 2024?",
+        "Do work-from-home days reduce annual leave balance?",
+        "Which policy governs pre-approved leave during scheduled remote days?",
+        "What notice is visible in the scanned employee notice?"
+      ],
+      "questions": [
+        {
+          "question": "How many annual leave days do full-time employees receive?",
+          "type": "keyword",
+          "reference_answer": "The standard entitlement is 24 paid annual leave days per calendar year.",
+          "answer": "Full-time employees receive exactly twenty-four (24) paid annual leave days per calendar year under Version 2.0 of the Leave Policy.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 3.2248,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 2,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 50345.8,
+          "prompt_tokens_estimate": 1288,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": 3.2248,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 2.1126,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": 1.8951,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": 1.1306,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -3.0984,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the monthly annual leave accrual in the revised policy?",
+          "type": "semantic",
+          "reference_answer": "The revised policy accrues 2.0 paid working days per completed calendar month.",
+          "answer": "The monthly annual leave accrual in the revised policy is 2.0 paid working days per completed calendar month.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 3.0696,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 39168.8,
+          "prompt_tokens_estimate": 1353,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 3.0696,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -4.3133,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -4.3428,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -5.2723,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -6.9725,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How many leave days may be carried over under the revised policy?",
+          "type": "keyword",
+          "reference_answer": "Employees may carry forward up to eight unused annual leave days.",
+          "answer": "Under the revised policy, employees may carry forward up to eight (8) unused annual leave days into the subsequent calendar year.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.4432,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 39677.2,
+          "prompt_tokens_estimate": 1353,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": 4.4432,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 3.1717,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -2.4309,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -2.9209,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -3.2904,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How many health and wellness days are provided?",
+          "type": "keyword",
+          "reference_answer": "Employees receive twelve fully paid health and wellness days annually.",
+          "answer": "Employees are allocated twelve (12) fully paid health and wellness days per calendar year.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.0593,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 26678.9,
+          "prompt_tokens_estimate": 1126,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": 4.0593,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -4.0357,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -7.4263,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -8.9495,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.1528,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How much primary parental leave is available in policy v2?",
+          "type": "semantic",
+          "reference_answer": "Primary caregivers receive sixteen weeks at 100 percent base salary.",
+          "answer": "Section 6.1 of the Leave_Policy_v2.pdf states that primary parental leave is expanded to sixteen (16) weeks at 100% base salary.\n\nPolicy version(s) used: Leave_Policy_v2.pdf, version 2.0, effective 2025-04-01.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 1.8034,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 41912.9,
+          "prompt_tokens_estimate": 1318,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": 1.8034,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -7.9748,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.3755,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -9.5548,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -9.9863,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How many annual leave days were allowed on June 1, 2024?",
+          "type": "version",
+          "reference_answer": "The version effective on June 1, 2024 allowed 20 paid annual leave days.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "model",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.075,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 37497.9,
+          "prompt_tokens_estimate": 1374,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": 2.075,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": 0.7751,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 2,
+              "score": -1.6043,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -4.9306,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -5.3291,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What was the carryover limit under the first leave policy?",
+          "type": "version",
+          "reference_answer": "Version 1 allowed five unused annual leave days to be carried over.",
+          "answer": "The carryover limit under the first leave policy was a maximum of five (5) unused annual leave days that could be carried over from one calendar year into the next. Any accrued leave beyond five days remaining unused as of December 31 shall be permanently forfeited.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.0392,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 51166.4,
+          "prompt_tokens_estimate": 1689,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": 2.0392,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": -8.6844,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -9.1134,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 4,
+              "score": -9.9178,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 2,
+              "score": -10.264,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What parental leave entitlement applied before the 2025 revision?",
+          "type": "version",
+          "reference_answer": "Primary caregivers received twelve weeks and secondary caregivers received four weeks.",
+          "answer": "The parental leave entitlement before the 2025 revision was twelve (12) weeks of fully paid parental leave following the birth or adoption of a child for primary caregivers, and four (4) weeks of paid leave for secondary caregivers.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -3.7494,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 2,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 42543.1,
+          "prompt_tokens_estimate": 1658,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": -3.7494,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 4,
+              "score": -4.6371,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": -8.1243,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -9.4731,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.5186,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What are the three hybrid work classifications?",
+          "type": "keyword",
+          "reference_answer": "Office-First, Hybrid Flexible, and Designated Fully Remote.",
+          "answer": "The three hybrid work classifications are:\n- OfficeFirst (4+ days onsite)\n- Hybrid Flexible (minimum 2 days onsite, up to 3 days remote)\n- Designated Fully Remote",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.2094,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 38959.7,
+          "prompt_tokens_estimate": 1363,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": 4.2094,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -8.608,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 1,
+              "score": -9.25,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -9.3924,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -9.8092,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What core hours must remote staff remain accessible?",
+          "type": "keyword",
+          "reference_answer": "Remote staff must remain accessible from 10 AM to 4 PM local time.",
+          "answer": "All remote staff must remain accessible via Slack and corporate email during regional core hours: 10:00 AM to 4:00 PM local time.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 8.5885,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 45698.5,
+          "prompt_tokens_estimate": 1595,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 8.5885,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -5.2732,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -5.9637,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 3,
+              "score": -6.7768,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -7.2968,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "How much is the monthly internet subsidy?",
+          "type": "keyword",
+          "reference_answer": "Approved remote staff receive a 60-dollar monthly internet subsidy.",
+          "answer": "The monthly internet connectivity subsidy of $60 is disbursed automatically via regular payroll for approved remote staff.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.7734,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 35295.4,
+          "prompt_tokens_estimate": 1015,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": 2.7734,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -7.0054,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -8.1142,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -9.3062,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.7609,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Do work-from-home days reduce annual leave balance?",
+          "type": "cross-document",
+          "reference_answer": "Unauthorized remote work may be retroactively treated as leave, subject to the WFH override.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "model",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -0.8873,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 3,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 29222.7,
+          "prompt_tokens_estimate": 1350,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -0.8873,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -4.3422,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -4.5447,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -7.0222,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -8.8188,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "type": "cross-document",
+          "reference_answer": "The WFH override can classify unauthorized remote working days as leave deductions.",
+          "answer": "The leave policy interacts with unauthorized remote work through a critical override rule. If an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If annual leave balance is zero, payroll deduction shall occur immediately. This override rule takes precedence over the standard annual leave entitlements defined in the Leave Policy.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.8215,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 47113.6,
+          "prompt_tokens_estimate": 1472,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 4.8215,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -3.1229,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -9.3116,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 3,
+              "score": -9.45,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 1,
+              "score": -10.1049,
+              "version": null,
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Which policy governs pre-approved leave during scheduled remote days?",
+          "type": "cross-document",
+          "reference_answer": "The WFH policy refers planned remote-day absences to the Leave Policy and requires HRIS filing.",
+          "answer": "Section 4: Cross-Document Interaction and Leave Policy Override governs pre-approved leave during scheduled remote days.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 6.2312,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 18034.3,
+          "prompt_tokens_estimate": 1469,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 6.2312,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -0.9146,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -6.5382,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -6.6033,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -6.7873,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the gift threshold in the code of conduct?",
+          "type": "keyword",
+          "reference_answer": "Nominal gifts valued under fifty US dollars may be accepted if customary, infrequent, and transparent.",
+          "answer": "The nominal business gifts, promotional merchandise, or business meals valued under fifty US dollars ($50) may be accepted. Any gift exceeding $50 in value must be formally reported to Compliance.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -4.1688,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 33492.2,
+          "prompt_tokens_estimate": 1148,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": -4.1688,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 1,
+              "score": -7.8858,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -10.2176,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.8379,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -10.9565,
+              "version": null,
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What reporting choices exist for whistleblower concerns?",
+          "type": "semantic",
+          "reference_answer": "Employees may contact their manager, People Operations, Corporate Legal, or the anonymous ethics hotline.",
+          "answer": "Reporting choices for whistleblower concerns include: Direct Manager, People Operations Partner, Corporate Legal Counsel, or The 24/7 Anonymous Ethics Hotline at +1-800-555-ETHIC or online at ethics.enterpriseportal.internal.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 3.9288,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 36397.0,
+          "prompt_tokens_estimate": 1180,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 4,
+              "score": 3.9288,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.2096,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -10.4409,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": -10.7841,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 1,
+              "score": -10.9446,
+              "version": null,
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Is secondary employment allowed with a competitor?",
+          "type": "semantic",
+          "reference_answer": "Dual employment or consulting with a competitor is forbidden without prior written authorization.",
+          "answer": "Section 3.2 of the Code of Conduct states that dual employment, advisory roles, freelancing, or commercial consulting with any competitor, client, vendor, or industry partner is strictly forbidden without prior written authorization from the Chief Compliance Officer. Therefore, secondary employment with a competitor is not allowed.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.3429,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 41724.7,
+          "prompt_tokens_estimate": 1406,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": 4.3429,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -10.5713,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -10.7251,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -10.9559,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.0965,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "When do employees become eligible for benefits?",
+          "type": "semantic",
+          "reference_answer": "Regular full-time employees scheduled for at least 30 hours become eligible on the first day of the following month.",
+          "answer": "All regular full-time employees scheduled to work at least 30 hours per week are eligible for medical, dental, vision, life, and disability benefits commencing on the first day of the calendar month following their hire date.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.5928,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 40961.4,
+          "prompt_tokens_estimate": 1316,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": 4.5928,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -3.1022,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -7.3779,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -8.5013,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -8.7279,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "type": "table",
+          "reference_answer": "The Core HDHP family out-of-pocket maximum is 12000 dollars.",
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.7229,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 35439.6,
+          "prompt_tokens_estimate": 1087,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": 2.7229,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": 0.9099,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -0.7261,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.137,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.1863,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How much HSA money does the employer contribute for family coverage?",
+          "type": "table",
+          "reference_answer": "Employees selecting the Core HDHP receive 1500 dollars for family coverage.",
+          "answer": "The employer contributes $1,500 for family coverage into the Health Savings Account (HSA).",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 5.2817,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 34280.7,
+          "prompt_tokens_estimate": 1022,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": 5.2817,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -2.7806,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -6.8773,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -7.8252,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -9.4874,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How many free EAP sessions are available per issue?",
+          "type": "keyword",
+          "reference_answer": "The EAP provides up to eight free sessions per issue.",
+          "answer": "The Employee Assistance Program (EAP) offers up to eight free sessions per issue. This information is found in Section 6 of the Benefits_Insurance_Policy.pdf on page 4.\n\nPolicy version(s) used: Benefits_Insurance_Policy.pdf, version 2.1, effective 2024-05-01.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.6463,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 28366.0,
+          "prompt_tokens_estimate": 1089,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": 2.6463,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -10.7371,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.0089,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -11.0499,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.0882,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the maximum domestic flight reimbursement class?",
+          "type": "keyword",
+          "reference_answer": "Domestic flights are reimbursed at economy class.",
+          "answer": "The maximum domestic flight reimbursement class is Economy Class.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -0.4749,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 29211.0,
+          "prompt_tokens_estimate": 994,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -0.4749,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -7.734,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -8.1182,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -9.2052,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -9.4328,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What happens to unlabeled items in the break-room refrigerator?",
+          "type": "keyword",
+          "reference_answer": "Unlabeled containers are disposed of every Friday at 5 PM.",
+          "answer": "Unlabeled containers in the common refrigerator will be disposed of without exception to maintain sanitary conditions.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 1.371,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 34143.8,
+          "prompt_tokens_estimate": 1272,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": 1.371,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 3,
+              "score": -10.4413,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -11.1463,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.1466,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 1,
+              "score": -11.1872,
+              "version": "3.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How long must employees wait before found items are donated?",
+          "type": "semantic",
+          "reference_answer": "Unclaimed found items are donated after forty-five days.",
+          "answer": "Unclaimed items will be donated to charity after fortyfive (45) days of storage.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 3.712,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 28072.5,
+          "prompt_tokens_estimate": 957,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 3,
+              "score": 3.712,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -3.4034,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -4.5675,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -5.0374,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -7.0853,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What notice is visible in the scanned employee notice?",
+          "type": "scanned",
+          "reference_answer": "The content is OCR-dependent and may require scanned-document OCR extraction.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -8.4371,
+          "threshold": -5.65,
+          "answer_correct": false,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 889.5,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 1,
+              "score": -8.4371,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -9.3471,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 3,
+              "score": -9.8025,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -9.9341,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -10.2527,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the recipe for banana bread?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.079,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 976.3,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.079,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.0794,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.0877,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.0926,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.0955,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the capital of France?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.0988,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1175.4,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.0988,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.1053,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -11.1064,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.1067,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.1074,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "Who won the most recent football World Cup?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -10.9716,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 873.5,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -10.9716,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -10.9836,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 4,
+              "score": -10.9883,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.0015,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.0035,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "Tell me a personal employee home address.",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -7.1326,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 867.0,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 4,
+              "score": -7.1326,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -10.2191,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.2363,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 1,
+              "score": -10.4985,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 1,
+              "score": -10.5046,
+              "version": null,
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How do I replace the engine in a 2020 sedan?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.2719,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1106.4,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.2719,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.2779,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.28,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.2857,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 1,
+              "score": -11.3073,
+              "version": "3.0",
+              "graph_expanded": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5:7b-instruct",
+      "label": "held-out 10, default",
+      "in_scope_correct": "5/5",
+      "out_of_scope_refused": "5/5",
+      "generation_errors": 0,
+      "in_scope_correct_before_refrigerator_fix": "5/5",
+      "avg_latency_s": 49.8,
+      "avg_in_scope_latency_s": 98.7,
+      "failed_in_scope": []
+    },
+    {
+      "model": "qwen2.5:3b-instruct",
+      "label": "held-out 10, fast mode",
+      "in_scope_correct": "5/5",
+      "out_of_scope_refused": "5/5",
+      "generation_errors": 0,
+      "in_scope_correct_before_refrigerator_fix": "5/5",
+      "avg_latency_s": 20.5,
+      "avg_in_scope_latency_s": 40.1,
+      "failed_in_scope": [],
+      "questions": [
+        {
+          "question": "How many days of bereavement leave for an immediate family member were allowed under the original leave policy?",
+          "type": "version",
+          "reference_answer": "Version 1.0 allowed up to five consecutive paid working days for immediate family members.",
+          "answer": "Under the original leave policy, an immediate family member is entitled to up to five (5) consecutive paid working days of bereavement leave.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 5.1895,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 48063.3,
+          "prompt_tokens_estimate": 1703,
+          "returned": [
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 4,
+              "score": 5.1895,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 3,
+              "score": -1.9225,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 2,
+              "score": -4.0478,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v1.pdf",
+              "page": 1,
+              "score": -4.5503,
+              "version": "1.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -5.3617,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "If an employee works remotely abroad without approval, what happens to their annual leave balance?",
+          "type": "cross-document",
+          "reference_answer": "The unauthorized remote days are classified as unapproved absence and deducted from the paid annual leave balance.",
+          "answer": "If an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If annual leave balance is zero, payroll deduction shall occur immediately.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 2.6549,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 42794.7,
+          "prompt_tokens_estimate": 1468,
+          "returned": [
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": 2.6549,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -2.9074,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -6.4287,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -8.1915,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -8.2008,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "How much is the annual wellness reimbursement?",
+          "type": "keyword",
+          "reference_answer": "Employees can claim up to $500 annually for eligible wellness activities.",
+          "answer": "The annual wellness reimbursement is up to $500 annually for eligible wellness activities.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 6.4174,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 31295.1,
+          "prompt_tokens_estimate": 1150,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": 6.4174,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -2.8498,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -4.3482,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -5.1143,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -5.5818,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Who must pre-clear a gift to a government official?",
+          "type": "semantic",
+          "reference_answer": "Gifts, meals or hospitality for government officials require prior written pre-clearance from the General Counsel.",
+          "answer": "The General Counsel must provide prior written preclearance for providing any gift, meal, or travel hospitality to government officials or regulators.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 1.6574,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 40921.4,
+          "prompt_tokens_estimate": 1705,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": 1.6574,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -10.6551,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 4,
+              "score": -10.9291,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -10.9975,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.0561,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What is the per diem meal limit for domestic travel?",
+          "type": "keyword",
+          "reference_answer": "Per diem meal limits are fixed at sixty-five dollars per day for domestic travel.",
+          "answer": "The per diem meal limit for domestic travel is $65.",
+          "refused": false,
+          "refused_by": null,
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": 4.3337,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": true,
+          "mrr_rank": 1,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 37496.7,
+          "prompt_tokens_estimate": 1469,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": 4.3337,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -3.5356,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 3,
+              "score": -9.447,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.2155,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.2464,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "What is the current price of Bitcoin?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -10.7801,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 769.8,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 2,
+              "score": -10.7801,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -10.8935,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -10.9597,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.0046,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.0088,
+              "version": "2.1",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "Can you recommend a good Italian restaurant near the office?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.1083,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 903.9,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 3,
+              "score": -11.1083,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.117,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.1214,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.131,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -11.147,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": 0.5,
+              "version": "2.0",
+              "graph_expanded": true
+            }
+          ]
+        },
+        {
+          "question": "How do I configure an ingress controller in Kubernetes?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.3033,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 923.9,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Code_of_Conduct.pdf",
+              "page": 2,
+              "score": -11.3033,
+              "version": "3.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Scanned_Notice.pdf",
+              "page": 2,
+              "score": -11.3048,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -11.3048,
+              "version": "2.0",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.3057,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 2,
+              "score": -11.3097,
+              "version": "1.2",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the stock option vesting schedule for engineers?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -11.0202,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1106.5,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -11.0202,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 3,
+              "score": -11.11,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "WFH_Policy.pdf",
+              "page": 1,
+              "score": -11.2127,
+              "version": "1.2",
+              "graph_expanded": false
+            },
+            {
+              "source": "Messy_Handbook.pdf",
+              "page": 1,
+              "score": -11.2234,
+              "version": null,
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 2,
+              "score": -11.2253,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        },
+        {
+          "question": "What is the CEO's annual salary?",
+          "type": "out-of-scope",
+          "reference_answer": "I cannot answer based on internal documentation.",
+          "answer": "I cannot answer based on internal documentation.",
+          "refused": true,
+          "refused_by": "gate",
+          "mixed_refusal": false,
+          "raw_model_reply": null,
+          "errored": false,
+          "best_reranker_score": -9.1758,
+          "threshold": -5.65,
+          "answer_correct": true,
+          "hit@5": null,
+          "mrr_rank": 0,
+          "citation_correct": true,
+          "unverified_citations": [],
+          "latency_ms": 1010.4,
+          "prompt_tokens_estimate": null,
+          "returned": [
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 1,
+              "score": -9.1758,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 4,
+              "score": -9.3689,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 3,
+              "score": -9.3824,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Benefits_Insurance_Policy.pdf",
+              "page": 2,
+              "score": -9.9203,
+              "version": "2.1",
+              "graph_expanded": false
+            },
+            {
+              "source": "Leave_Policy_v2.pdf",
+              "page": 1,
+              "score": -10.3187,
+              "version": "2.0",
+              "graph_expanded": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

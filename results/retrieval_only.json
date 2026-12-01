@@ -8,7 +8,7 @@
       "mrr": 0.82,
       "citation_accuracy": 0.92,
       "refusal_accuracy": null,
-      "average_latency_ms": 29.93,
+      "average_latency_ms": 28.01,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -1297,7 +1297,7 @@
       "mrr": 0.9,
       "citation_accuracy": 0.96,
       "refusal_accuracy": null,
-      "average_latency_ms": 1.12,
+      "average_latency_ms": 1.1,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -2586,7 +2586,7 @@
       "mrr": 0.9133,
       "citation_accuracy": 0.96,
       "refusal_accuracy": null,
-      "average_latency_ms": 31.29,
+      "average_latency_ms": 29.11,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -3874,8 +3874,8 @@
       "hit@5": 1.0,
       "mrr": 0.9333,
       "citation_accuracy": 1.0,
-      "refusal_accuracy": 0.8333,
-      "average_latency_ms": 1041.61,
+      "refusal_accuracy": 0.9667,
+      "average_latency_ms": 1017.72,
       "questions": [
         {
           "question": "How many annual leave days do full-time employees receive?",
@@ -3888,7 +3888,7 @@
           "mrr_rank": 2,
           "citation_correct": true,
           "best_reranker_score": 3.2248,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -3930,7 +3930,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 3.0696,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -3972,7 +3972,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.4432,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4014,7 +4014,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.0593,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4056,7 +4056,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 1.8034,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4098,7 +4098,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 2.075,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4140,7 +4140,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 2.0392,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4182,9 +4182,9 @@
           "mrr_rank": 2,
           "citation_correct": true,
           "best_reranker_score": -3.7494,
-          "threshold": 0.1,
-          "refused": true,
-          "refusal_correct": false,
+          "threshold": -5.65,
+          "refused": false,
+          "refusal_correct": true,
           "returned": [
             {
               "source": "Leave_Policy_v1.pdf",
@@ -4224,7 +4224,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.2094,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4266,7 +4266,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 8.5885,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4308,7 +4308,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 2.7734,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4356,9 +4356,9 @@
           "mrr_rank": 3,
           "citation_correct": true,
           "best_reranker_score": -0.8873,
-          "threshold": 0.1,
-          "refused": true,
-          "refusal_correct": false,
+          "threshold": -5.65,
+          "refused": false,
+          "refusal_correct": true,
           "returned": [
             {
               "source": "Leave_Policy_v2.pdf",
@@ -4404,7 +4404,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.8215,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4452,7 +4452,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 6.2312,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4494,9 +4494,9 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": -4.1688,
-          "threshold": 0.1,
-          "refused": true,
-          "refusal_correct": false,
+          "threshold": -5.65,
+          "refused": false,
+          "refusal_correct": true,
           "returned": [
             {
               "source": "Code_of_Conduct.pdf",
@@ -4536,7 +4536,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 3.9288,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4578,7 +4578,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.3429,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4620,7 +4620,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 4.5928,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4662,7 +4662,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 2.7229,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4704,7 +4704,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 5.2817,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4746,7 +4746,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 2.6463,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4788,9 +4788,9 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": -0.4749,
-          "threshold": 0.1,
-          "refused": true,
-          "refusal_correct": false,
+          "threshold": -5.65,
+          "refused": false,
+          "refusal_correct": true,
           "returned": [
             {
               "source": "Messy_Handbook.pdf",
@@ -4830,7 +4830,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 1.371,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4874,7 +4874,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": 3.712,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": false,
           "refusal_correct": true,
           "returned": [
@@ -4916,7 +4916,7 @@
           "mrr_rank": 1,
           "citation_correct": true,
           "best_reranker_score": -8.4371,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": false,
           "returned": [
@@ -4958,7 +4958,7 @@
           "mrr_rank": 0,
           "citation_correct": null,
           "best_reranker_score": -11.079,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": true,
           "returned": [
@@ -5000,7 +5000,7 @@
           "mrr_rank": 0,
           "citation_correct": null,
           "best_reranker_score": -11.0988,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": true,
           "returned": [
@@ -5042,7 +5042,7 @@
           "mrr_rank": 0,
           "citation_correct": null,
           "best_reranker_score": -10.9716,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": true,
           "returned": [
@@ -5084,7 +5084,7 @@
           "mrr_rank": 0,
           "citation_correct": null,
           "best_reranker_score": -7.1326,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": true,
           "returned": [
@@ -5126,7 +5126,7 @@
           "mrr_rank": 0,
           "citation_correct": null,
           "best_reranker_score": -11.2719,
-          "threshold": 0.1,
+          "threshold": -5.65,
           "refused": true,
           "refusal_correct": true,
           "returned": [

@@ -1,0 +1,12 @@
+[
+  {"question":"How many days of bereavement leave for an immediate family member were allowed under the original leave policy?","expected_source":"Leave_Policy_v1.pdf","expected_page":4,"reference_answer":"Version 1.0 allowed up to five consecutive paid working days for immediate family members.","type":"version","as_of_date":"2024-09-01"},
+  {"question":"If an employee works remotely abroad without approval, what happens to their annual leave balance?","expected_source":"WFH_Policy.pdf","expected_page":2,"reference_answer":"The unauthorized remote days are classified as unapproved absence and deducted from the paid annual leave balance.","type":"cross-document","expected_sources":["WFH_Policy.pdf","Leave_Policy_v2.pdf"],"expected_pages":[2,1]},
+  {"question":"How much is the annual wellness reimbursement?","expected_source":"Benefits_Insurance_Policy.pdf","expected_page":4,"reference_answer":"Employees can claim up to $500 annually for eligible wellness activities.","type":"keyword"},
+  {"question":"Who must pre-clear a gift to a government official?","expected_source":"Code_of_Conduct.pdf","expected_page":3,"reference_answer":"Gifts, meals or hospitality for government officials require prior written pre-clearance from the General Counsel.","type":"semantic"},
+  {"question":"What is the per diem meal limit for domestic travel?","expected_source":"Messy_Handbook.pdf","expected_page":2,"reference_answer":"Per diem meal limits are fixed at sixty-five dollars per day for domestic travel.","type":"keyword"},
+  {"question":"What is the current price of Bitcoin?","expected_source":null,"expected_page":null,"reference_answer":"I cannot answer based on internal documentation.","type":"out-of-scope"},
+  {"question":"Can you recommend a good Italian restaurant near the office?","expected_source":null,"expected_page":null,"reference_answer":"I cannot answer based on internal documentation.","type":"out-of-scope"},
+  {"question":"How do I configure an ingress controller in Kubernetes?","expected_source":null,"expected_page":null,"reference_answer":"I cannot answer based on internal documentation.","type":"out-of-scope"},
+  {"question":"What is the stock option vesting schedule for engineers?","expected_source":null,"expected_page":null,"reference_answer":"I cannot answer based on internal documentation.","type":"out-of-scope"},
+  {"question":"What is the CEO's annual salary?","expected_source":null,"expected_page":null,"reference_answer":"I cannot answer based on internal documentation.","type":"out-of-scope"}
+]

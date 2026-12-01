@@ -1,0 +1,52 @@
+{
+  "questions": [
+    "How many annual leave days do full-time employees receive?",
+    "What is the Core HDHP family out-of-pocket maximum?",
+    "How does the leave policy interact with unauthorized remote work?"
+  ],
+  "variants": [
+    {
+      "variant": "full-5",
+      "model": "qwen2.5:7b-instruct",
+      "chunks": 5,
+      "truncate_chars": null,
+      "options": {},
+      "prompt": "v2_clear_citation",
+      "avg_ttft_s": 78.4,
+      "avg_total_s": 108.3,
+      "correct": "3/3",
+      "questions": [
+        {
+          "ttft_s": 74.9,
+          "total_s": 107.2,
+          "prompt_tokens": 1463,
+          "output_tokens": 122,
+          "answer": "According to the document \"Enterprise Leave & Absence Policy (Revised)\" on Page 1, Section 1.1, under Version 2.0 effective April 1, 2025, the standard paid annual leave entitlement for all full-time permanent employees is increased to exactly twenty-four (24) paid annual leave days per calendar year.\n\nDocument: Enterprise Leave & Absence Policy (Revised); Page: 1; Section: Modernized Workforce Wellbeing Framework; Version: 2.0; Effective Date: 2025-04-01",
+          "question": "How many annual leave days do full-time employees receive?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 72.8,
+          "total_s": 87.5,
+          "prompt_tokens": 1437,
+          "output_tokens": 63,
+          "answer": "The Core HDHP family out-of-pocket maximum is $12,000.\n\nReference: [Document: Benefits_Insurance_Policy.pdf; Page: 1; Section: Table Data; Version: 2.1; Effective date: 2024-05-01]",
+          "question": "What is the Core HDHP family out-of-pocket maximum?",
+          "correct": true,
+          "refused": false
+        },
+        {
+          "ttft_s": 87.4,
+          "total_s": 130.1,
+          "prompt_tokens": 1679,
+          "output_tokens": 168,
+          "answer": "According to the WFH_Policy.pdf, Section 4.2, there is a CRITICAL OVERRIDE RULE that interacts with unauthorized remote work and leave policy. Specifically, if an employee works remotely from an unapproved non-domestic jurisdiction or fails to obtain prior written authorization from their Vice President and Corporate Legal for out-of-state remote work exceeding fifteen (15) consecutive business days, all unauthorized remote working days shall be retroactively classified as unapproved absence and directly deducted from the employee's accumulated paid annual leave balance. If the annual leave balance is zero, payroll deduction shall occur immediately.\n\nDocument: WFH_Policy.pdf; Page: 2; Section: Section 4: Cross-Document Interaction and Leave Policy Override; Version: 1.2; Effective date: 2024-06-01",
+          "question": "How does the leave policy interact with unauthorized remote work?",
+          "correct": true,
+          "refused": false
+        }
+      ]
+    }
+  ]
+}

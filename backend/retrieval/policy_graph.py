@@ -155,7 +155,7 @@ class PolicyGraph:
                     effective_date=chunk.effective_date,
                     status=chunk.status,
                     file_hash=chunk.file_hash,
-                    metadata=chunk.to_metadata(),
+                    metadata={**chunk.to_metadata(), "graph_expanded": True},
                 ))
                 links_used.append(edge)
             if len(expanded) >= cap:
@@ -189,9 +189,11 @@ def search_across_documents(
     filters: Optional[Dict[str, Any]],
     top_k: Optional[int],
     as_of_date: Any,
+    graph: Optional["PolicyGraph"] = None,
 ) -> Tuple[List[SearchResult], List[Dict[str, str]]]:
     """Retrieve one primary pool, optionally retrieve policy sub-queries, then expand links."""
-    graph = get_policy_graph()
+    if graph is None:
+        graph = get_policy_graph()
     primary = search_fn(
         query=query,
         mode=mode,
