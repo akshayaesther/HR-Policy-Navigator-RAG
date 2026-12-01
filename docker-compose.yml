@@ -1,0 +1,26 @@
+# Backend only (the React frontend is not built yet). UNTESTED: Docker was not installed when this was written.
+#
+#   docker compose up --build
+#
+# Ollama keeps running on the host machine; the container reaches it through host.docker.internal.
+# The model name (OLLAMA_MODEL) and the other settings come from .env (copy .env.example first).
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Override the values in .env that only make sense on the host.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      HOST: 0.0.0.0
+    extra_hosts:
+      # Needed on Linux; Docker Desktop on Windows/macOS already provides this name.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # The index, uploaded documents and the request log survive container restarts.
+      - ./backend/data/vectorstore:/app/backend/data/vectorstore
+      - ./backend/data/documents:/app/backend/data/documents
+      - ./logs:/app/logs
+    restart: unless-stopped

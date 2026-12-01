@@ -54,6 +54,17 @@ class Settings(BaseSettings):
     # "still generating, try again", not as "Ollama unavailable".
     ollama_request_timeout: float = 300.0
 
+    # MLOps: request log, index fingerprint, experiment tracking, CI quality gate
+    ask_log_path: Path = Path("logs/ask_requests.jsonl")  # one JSON object per /ask call (gitignored)
+    auto_rebuild_index: bool = True  # rebuild the index at startup when its stored config differs
+    mlflow_enabled: bool = True
+    mlflow_dir: Path = Path("mlruns")  # local file store (gitignored)
+    mlflow_experiment: str = "hr-policy-evaluation"
+    # CI fails when hybrid+rerank retrieval-only evaluation drops below these (baseline 1.00 / 0.9333,
+    # results/retrieval_only.json, with margin for small cross-platform embedding differences).
+    ci_min_hit_at_5: float = 0.92
+    ci_min_mrr: float = 0.85
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -65,6 +76,14 @@ class Settings(BaseSettings):
         if self.documents_dir.is_absolute():
             return self.documents_dir
         return self.base_dir / self.documents_dir
+
+    def get_resolved_ask_log_path(self) -> Path:
+        """Return absolute path to the /ask request log."""
+        return self.ask_log_path if self.ask_log_path.is_absolute() else self.base_dir / self.ask_log_path
+
+    def get_resolved_mlflow_dir(self) -> Path:
+        """Return absolute path to the local MLflow file store."""
+        return self.mlflow_dir if self.mlflow_dir.is_absolute() else self.base_dir / self.mlflow_dir
 
     def get_resolved_vectorstore_dir(self) -> Path:
         """Return absolute path to vectorstore directory."""

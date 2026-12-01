@@ -832,6 +832,24 @@ def render_from_saved_results(dataset: List[Dict]) -> str:
     return text + extra_sections(full, load("heldout_full.json"))
 
 
+def track_run(args, dataset: List[Dict], retrieval: Dict, full: Optional[Dict], heldout_full: Optional[Dict]) -> None:
+    """Log this evaluation to the local MLflow store (parameters + metrics); never changes any result file."""
+    from backend.config import get_settings
+    from backend.mlops.tracking import evaluation_metrics, evaluation_params, log_evaluation_run
+
+    settings = get_settings()
+    params = evaluation_params(
+        settings, dataset=args.dataset.name, question_count=len(dataset), with_generation=bool(args.full)
+    )
+    metrics = evaluation_metrics(retrieval, full)
+    if heldout_full:
+        for key, value in evaluation_metrics(None, heldout_full).items():
+            metrics[f"heldout_{key}"] = value
+    run_id = log_evaluation_run(settings, params, metrics, run_name="full" if args.full else "retrieval-only")
+    if run_id:
+        print(f"Logged MLflow run {run_id} in {settings.get_resolved_mlflow_dir()}")
+
+
 def main() -> None:
     args = parse_args()
     dataset = load_dataset(args.dataset)
@@ -881,6 +899,7 @@ def main() -> None:
     finally:
         shutil.rmtree(temporary_directory, ignore_errors=True)
 
+    track_run(args, dataset, retrieval, full, heldout_full)
     REPORT_PATH.write_text(
         markdown_report(retrieval, full, dataset) + heldout_text + extra_sections(full, heldout_full), encoding="utf-8"
     )
