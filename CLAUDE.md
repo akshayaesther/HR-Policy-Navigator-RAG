@@ -21,6 +21,7 @@ the answer it refuses with exactly: `I cannot answer based on internal documenta
 
 - `backend/main.py` API; `backend/pipeline.py` is the **single question-answering pipeline** (`run_ask_pipeline`) used by
   both `/ask` and the evaluation (versions, as_of_date, graph expansion, relevance gate, generation, citations).
+- `backend/mlops/`: `index_manager.py` (fingerprint + rebuild), `request_log.py` (JSONL log, `/metrics`), `tracking.py` (MLflow), `quality_gate.py` (CI thresholds); `docs/mlops.md`.
 - `backend/retrieval/relevance_gate.py` the one refusal gate (`decide_refusal`); `backend/generation/prompts.py` prompt variants.
 - `backend/evaluation/`: `evaluate.py`, `answer_checker.py`, `questions.json` (original 30), `heldout_questions.json` (10).
 - `scripts/`: `collect_gate_signals`, `generate_threshold_tables`, `diagnose_refusals`, `prompt_experiment`,
@@ -55,7 +56,7 @@ because a 5-chunk answer takes about 90 to 100 s on this CPU (prompt processing 
 - Never edit an evaluation question without logging it in `docs/evaluation_question_changelog.md`.
 - Do not commit unless asked. Do not run models or pytest while a timing experiment is running.
 
-## Status (2026-12-01; evaluated, nothing committed; pytest 111 passed)
+## Status (2026-12-09; evaluated; Step 9 merged to main in PR #2; pytest 127 passed when last run on 2026-12-01)
 
 All items from the previous "next steps" 1-7 are done. Every figure below comes from saved JSON in `results/` and the generated docs.
 
@@ -78,6 +79,15 @@ All items from the previous "next steps" 1-7 are done. Every figure below comes 
   held-out 10 answered 98.6 / 119.6 s (n=5), refused 0.9 s. `results/latency_experiment.json` used `--prompt v2_clear_citation` (same text as v6, question order differs; the docs say so). The old `prompt_experiment.json` timings are invalid (prompt cache) and must not be used.
 - Ollama runs the 7B model 100% on CPU (4096 context).
 
+**Step 9 MLOps (commit 7e1257a, merged in PR #2; details in `docs/mlops.md`)**
+- Built: `Dockerfile` + `docker-compose.yml` (backend only, Ollama stays on the host); GitHub Actions `.github/workflows/ci.yml` (pytest, then `scripts/ci_retrieval_check.py`, a retrieval-only gate on the sample docs that fails below `CI_MIN_HIT_AT_5=0.92` / `CI_MIN_MRR=0.85`);
+  per-request JSONL log (`logs/ask_requests.jsonl`, gitignored, contains question text) and `GET /metrics` (in-memory counts, median latency, refusal rate);
+  index fingerprint (`index_config.json` in the vectorstore) with automatic rebuild at startup when embedding model, chunk size/overlap or collection name changed (`AUTO_REBUILD_INDEX`);
+  local MLflow tracking of evaluation runs (`mlruns/`, gitignored, `MLFLOW_ENABLED`). Code in `backend/mlops/`; no retrieval, prompt or evaluation behaviour changed.
+- Verified: `pytest` 127 passed (16 new in `tests/test_mlops.py`, temporary storage, stubbed generation); `python -m scripts.ci_retrieval_check --track` run locally on Windows: hybrid+rerank Hit@5 1.0, MRR 0.9333 (matches `results/retrieval_only.json`), gate PASS, one MLflow run written; `results/` and `docs/evaluation_results.md` untouched.
+  The GitHub Actions run for PR #2 passed (2/2 checks green, as reported by the user; the Linux Hit@5/MRR values were not recorded here).
+- **Untested:** the Docker image build and `docker compose up` (Docker not installed on this machine); the startup rebuild/adoption on the real vector store (tests use temporary storage only; an old index without a fingerprint is adopted, not rebuilt); live `/ask` logging and `/metrics` against a running Ollama (tests stub generation).
+
 **Optional fast mode, NOT the default** (`OLLAMA_MODEL=qwen2.5:3b-instruct`; `results/fast_mode_3b.json`, `docs/prompt_and_latency.md` section 4)
 - Original 30: in-scope 21/25 (20/25 before the refrigerator correction), out-of-scope refused 5/5, avg 29.7 s/question, median answered 37.7 s.
   Held-out 10: 5/5 and 5/5, avg 20.5 s, median answered 40.9 s. It fails the same 3 questions as 7B plus the June 1, 2024 leave-days version question. One-question differences are within noise.
@@ -88,7 +98,6 @@ All items from the previous "next steps" 1-7 are done. Every figure below comes 
 
 ## Next steps, in order
 
-1. Step 9 MLOps (`backend/mlops/` is empty).
-2. Step 10 React frontend (`frontend/` is empty).
-3. Step 11 README (stale).
-4. Optional: rerun the 7B and 3B latency rows with the exact v6 prompt order (`--prompt` currently `v2_clear_citation`).
+1. Step 10 React frontend (`frontend/` is empty; current branch `frontend`). Build against the existing API (`/ask`, `/metrics`, `/health`); `/ask` takes 90 to 100 s on the 7B model, so the UI needs a long-running loading state and handling of the 504/503/502 errors.
+2. Step 11 README (stale).
+3. Optional: run the untested Step 9 items (Docker build, startup rebuild on a copy of the real index); rerun the 7B and 3B latency rows with the exact v6 prompt order (`--prompt` currently `v2_clear_citation`).
