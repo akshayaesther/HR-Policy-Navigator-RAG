@@ -1,7 +1,10 @@
 """FastAPI application entrypoint for Enterprise HR & Policy Navigator."""
 
 import hashlib
+import logging
 import re
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
@@ -40,6 +43,8 @@ from backend.models.api import (
     PolicyChangesResponse,
     PolicySectionChange,
 )
+from backend.mlops.index_manager import ensure_index_current
+from backend.mlops.request_log import MetricsTracker, RequestLogger, build_record
 from backend.models.policy import PolicyDocument
 from backend.retrieval.hybrid_search import hybrid_search
 from backend.pipeline import run_ask_pipeline
@@ -48,8 +53,32 @@ MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024
 ALLOWED_DOCUMENT_EXTENSIONS = {".pdf", ".md"}
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
+
+# One JSON line per /ask call, and in-memory counters for GET /metrics.
+ask_logger = RequestLogger()
+ask_metrics = MetricsTracker()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Rebuild the index at startup when its stored configuration differs from the current settings."""
+    current = get_settings()
+    if current.auto_rebuild_index:
+        try:
+            from backend.embeddings.vector_store import get_vector_store
+            from backend.retrieval.bm25_index import get_bm25_index
+            from backend.retrieval.policy_graph import get_policy_graph
+
+            action = ensure_index_current(current, get_vector_store(), get_bm25_index(), get_policy_graph())
+            logger.info("Index check at startup: %s", action)
+        except Exception:  # the API should still start; /health and /documents keep working
+            logger.exception("Index check at startup failed")
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     description="Enterprise HR & Policy Navigator with Evaluated Hybrid Search",
     version="1.0.0",
@@ -468,6 +497,8 @@ def _document_registry() -> DocumentRegistry:
 @app.post("/ask", response_model=AskResponse, summary="Answer a policy question")
 def ask_question(request: AskRequest) -> AskResponse:
     """Retrieve policy evidence and generate a cited answer when evidence is relevant."""
+    started = time.perf_counter()
+    model = get_settings().ollama_model
     _policy_registry()
     try:
         outcome = run_ask_pipeline(
@@ -477,13 +508,28 @@ def ask_question(request: AskRequest) -> AskResponse:
             threshold=get_settings().relevance_score_threshold,
             registry=_document_registry(),
         )
-    except OllamaTimeoutError as exc:
-        raise HTTPException(status_code=504, detail=str(exc)) from exc
-    except OllamaUnavailableError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except OllamaResponseError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except (OllamaTimeoutError, OllamaUnavailableError, OllamaResponseError) as exc:
+        _log_ask(request, None, started, model, error=type(exc).__name__)
+        status = 504 if isinstance(exc, OllamaTimeoutError) else 503 if isinstance(exc, OllamaUnavailableError) else 502
+        raise HTTPException(status_code=status, detail=str(exc)) from exc
+    _log_ask(request, outcome, started, model)
     return outcome.response
+
+
+def _log_ask(request: AskRequest, outcome: Any, started: float, model: str, error: Optional[str] = None) -> None:
+    """Write the structured log line and update /metrics; never raises."""
+    try:
+        record = build_record(request, outcome, (time.perf_counter() - started) * 1000, model, error)
+        ask_logger.write(record, get_settings().get_resolved_ask_log_path())
+        ask_metrics.record(record)
+    except Exception:
+        logger.exception("Could not record /ask metrics")
+
+
+@app.get("/metrics", summary="Request count, median latency and refusal rate since startup")
+def metrics() -> Dict[str, Any]:
+    """In-memory statistics for /ask since the server started (the log file holds the full history)."""
+    return ask_metrics.snapshot()
 
 
 if __name__ == "__main__":

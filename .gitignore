@@ -43,3 +43,6 @@ frontend/dist/
 frontend/.env.local
 mlruns/
 results/*.log
+
+# MLOps
+logs/
