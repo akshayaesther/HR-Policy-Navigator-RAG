@@ -320,6 +320,8 @@ def update_document_metadata(
     file_hash: str,
 ) -> int:
     """Backfill policy metadata in both indexes without embedding or tokenizing."""
+    from backend.retrieval.bm25_index import get_bm25_index
+
     updated = get_vector_store().update_document_metadata(
         source,
         doc_id=doc_id,

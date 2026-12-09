@@ -43,6 +43,7 @@ from backend.models.api import (
     PolicyChangesResponse,
     PolicySectionChange,
 )
+from backend.evaluation.results_summary import build_quality_summary
 from backend.mlops.index_manager import ensure_index_current
 from backend.mlops.request_log import MetricsTracker, RequestLogger, build_record
 from backend.models.policy import PolicyDocument
@@ -85,12 +86,12 @@ app = FastAPI(
     debug=settings.debug,
 )
 
-# Enable CORS for local React/Vite development
+# CORS for the local React/Vite dev server only (CORS_ALLOW_ORIGINS in .env); no cookies are used.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=settings.cors_allow_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -116,9 +117,18 @@ def health_check() -> HealthResponse:
     )
 
 
-def get_answer_generator() -> AnswerGenerator:
-    """Create an Ollama generator using current application settings."""
-    return AnswerGenerator(settings=get_settings())
+def get_answer_generator(model: Optional[str] = None) -> AnswerGenerator:
+    """Create an Ollama generator using current settings (``model`` overrides the default model)."""
+    current = get_settings()
+    if model is not None:
+        current = current.model_copy(update={"ollama_model": model})
+    return AnswerGenerator(settings=current)
+
+
+def _model_for(choice: Optional[str]) -> Optional[str]:
+    """Map the request's accurate/fast choice to a configured model; None keeps the default."""
+    current = get_settings()
+    return {"accurate": current.ollama_accurate_model, "fast": current.ollama_fast_model}.get(choice)
 
 
 def _documents_directory() -> Path:
@@ -212,6 +222,17 @@ def _sections_from_chunks(chunks: List[Any]) -> Dict[str, str]:
     for chunk in chunks:
         sections.setdefault(chunk.section, []).append(chunk.content)
     return {section: "\n".join(contents) for section, contents in sections.items()}
+
+
+def _page_count(path: Path) -> Optional[int]:
+    """Number of pages: PDF page count, 1 for Markdown, None when the file cannot be read."""
+    if path.suffix.lower() == ".md":
+        return 1
+    try:
+        with fitz.open(path) as pdf:
+            return pdf.page_count
+    except Exception:  # unreadable file: the table shows a dash instead of failing the whole list
+        return None
 
 
 def _validate_document_id(document_id: str) -> str:
@@ -401,6 +422,7 @@ async def upload_document(
 def list_documents() -> List[DocumentInfo]:
     """List supported files in the configured document directory."""
     documents = _policy_registry().list_documents()
+    directory = _documents_directory()
     return [
         DocumentInfo(
             id=document.filename,
@@ -411,6 +433,7 @@ def list_documents() -> List[DocumentInfo]:
             effective_date=document.effective_date,
             status=document.status,
             file_hash=document.file_hash,
+            pages=_page_count(directory / document.filename),
         )
         for document in sorted(documents, key=lambda item: item.filename)
     ]
@@ -498,13 +521,14 @@ def _document_registry() -> DocumentRegistry:
 def ask_question(request: AskRequest) -> AskResponse:
     """Retrieve policy evidence and generate a cited answer when evidence is relevant."""
     started = time.perf_counter()
-    model = get_settings().ollama_model
+    chosen = _model_for(request.model_choice)
+    model = chosen or get_settings().ollama_model
     _policy_registry()
     try:
         outcome = run_ask_pipeline(
             request,
             search_fn=hybrid_search,
-            generator_factory=get_answer_generator,
+            generator_factory=(lambda: get_answer_generator(chosen)) if chosen else get_answer_generator,
             threshold=get_settings().relevance_score_threshold,
             registry=_document_registry(),
         )
@@ -513,6 +537,8 @@ def ask_question(request: AskRequest) -> AskResponse:
         status = 504 if isinstance(exc, OllamaTimeoutError) else 503 if isinstance(exc, OllamaUnavailableError) else 502
         raise HTTPException(status_code=status, detail=str(exc)) from exc
     _log_ask(request, outcome, started, model)
+    if outcome.generated:
+        outcome.response.model = model
     return outcome.response
 
 
@@ -530,6 +556,12 @@ def _log_ask(request: AskRequest, outcome: Any, started: float, model: str, erro
 def metrics() -> Dict[str, Any]:
     """In-memory statistics for /ask since the server started (the log file holds the full history)."""
     return ask_metrics.snapshot()
+
+
+@app.get("/quality", summary="Saved evaluation results (read-only)")
+def quality() -> Dict[str, Any]:
+    """Hit@5, MRR and refusal results from the saved results/*.json files; nothing is recomputed."""
+    return build_quality_summary(get_settings().get_resolved_results_dir())
 
 
 if __name__ == "__main__":

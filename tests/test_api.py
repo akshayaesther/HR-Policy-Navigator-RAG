@@ -332,3 +332,59 @@ def test_ask_reports_ollama_offline_clearly(
 
     assert response.status_code == 503
     assert "Ollama is unavailable" in response.json()["detail"]
+
+
+def test_documents_list_reports_page_counts(api_client: TestClient) -> None:
+    """A PDF reports its real page count and a Markdown file counts as one page."""
+    pdf = fitz.open()
+    for number in range(3):
+        pdf.new_page().insert_text((72, 72), f"Remote work policy page {number + 1}.")
+    api_client.post(
+        "/documents/upload",
+        files={"file": ("remote-work.pdf", pdf.tobytes(), "application/pdf")},
+    )
+    pdf.close()
+    api_client.post(
+        "/documents/upload",
+        files={"file": ("notes.md", b"# Notes\n\nSome text about leave.", "text/markdown")},
+    )
+
+    pages = {d["filename"]: d["pages"] for d in api_client.get("/documents").json()}
+    assert pages == {"remote-work.pdf": 3, "notes.md": 1}
+
+
+def test_cors_allows_the_vite_dev_server_only(api_client: TestClient) -> None:
+    """The dev server origin gets CORS headers; other origins do not."""
+    allowed = api_client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert allowed.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    other = api_client.get("/health", headers={"Origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_registry_is_recreated_from_the_documents_folder(
+    api_client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A fresh clone has the PDFs but no .policy_registry.json: the first GET /documents builds it."""
+    import shutil
+
+    repo_documents = Path(__file__).resolve().parent.parent / "backend" / "data" / "documents"
+    documents_dir = tmp_path / "documents"
+    documents_dir.mkdir()
+    for name in ("Leave_Policy_v1.pdf", "Leave_Policy_v2.pdf", "WFH_Policy.pdf"):
+        shutil.copy(repo_documents / name, documents_dir / name)
+    monkeypatch.setattr(main_module, "update_document_metadata", lambda **kwargs: 0)
+    registry_file = documents_dir / ".policy_registry.json"
+    assert not registry_file.exists()
+
+    first = api_client.get("/documents")
+    assert first.status_code == 200
+    assert registry_file.exists()
+    summary = {d["filename"]: (d["version"], d["status"]) for d in first.json()}
+    assert summary["Leave_Policy_v1.pdf"][1] == "superseded"
+    assert summary["Leave_Policy_v2.pdf"][1] == "active"
+    assert summary["WFH_Policy.pdf"][1] == "active"
+
+    registry_file.unlink()  # deleting it is safe: the next call rebuilds the same result
+    second = api_client.get("/documents")
+    assert registry_file.exists()
+    assert {d["filename"]: (d["version"], d["status"]) for d in second.json()} == summary

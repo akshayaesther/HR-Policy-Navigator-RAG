@@ -112,12 +112,14 @@ def run_ask_pipeline(
     retrieved = _retrieved_chunks(results)
 
     def respond(
-        answer: str, citations: List[Citation], refused: bool, unverified: Optional[List[str]] = None
+        answer: str, citations: List[Citation], refused: bool, unverified: Optional[List[str]] = None,
+        mixed_refusal: bool = False, cited_documents: Optional[List[str]] = None,
     ) -> AskResponse:
         return AskResponse(
             answer=answer, citations=citations, retrieved_chunks=retrieved, mode=request.mode,
             latency_ms=(time.perf_counter() - start) * 1000, refused=refused, links_used=graph_links,
-            unverified_citations=unverified or [],
+            unverified_citations=unverified or [], mixed_refusal=mixed_refusal,
+            cited_documents=cited_documents or [],
         )
 
     if decision.refuse:
@@ -144,9 +146,9 @@ def run_ask_pipeline(
         # the retrieved sources readable, listing the documents the model itself cited first.
         cited = set(validate_citations(answer, results, registry).cited_documents)
         citations.sort(key=lambda c: c.document.lower() not in cited)
-        return PipelineOutcome(respond(REFUSAL_RESPONSE, citations, True), results, decision, True, None, True, answer)
+        return PipelineOutcome(respond(REFUSAL_RESPONSE, citations, True, None, True), results, decision, True, None, True, answer)
     check = None if refused else validate_citations(answer, results, registry)
     if refused:
         return PipelineOutcome(respond(REFUSAL_RESPONSE, [], True), results, decision, True)
     answer = answer.rstrip() + _version_footer(results, set(check.cited_documents))
-    return PipelineOutcome(respond(answer, citations, False, check.problems), results, decision, True, check, False, raw_reply)
+    return PipelineOutcome(respond(answer, citations, False, check.problems, False, check.cited_documents), results, decision, True, check, False, raw_reply)

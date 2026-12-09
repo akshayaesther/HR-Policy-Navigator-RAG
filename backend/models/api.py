@@ -1,7 +1,7 @@
 """Request and response models for the public API."""
 
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -16,6 +16,10 @@ class AskRequest(BaseModel):
     filters: Optional[Dict[str, Any]] = None
     top_k: Optional[int] = Field(default=None, ge=1, le=20)
     as_of_date: Optional[date] = None
+    model_choice: Optional[Literal["accurate", "fast"]] = Field(
+        default=None,
+        description="Pick the allowed accurate or fast model; omit to use the configured default model",
+    )
 
 
 class Citation(BaseModel):
@@ -62,6 +66,15 @@ class AskResponse(BaseModel):
     mode: RetrievalMode
     latency_ms: float
     refused: bool
+    mixed_refusal: bool = Field(
+        default=False,
+        description="Refused, but the model added an explanation; the sources are related material, not support",
+    )
+    cited_documents: List[str] = Field(
+        default_factory=list,
+        description="Lower-cased file names of documents the answer cited that were in the context sent to the model",
+    )
+    model: Optional[str] = Field(default=None, description="Ollama model that generated the reply, if one was called")
     links_used: List[GraphLink] = Field(default_factory=list)
     unverified_citations: List[str] = Field(
         default_factory=list,
@@ -80,6 +93,7 @@ class DocumentInfo(BaseModel):
     effective_date: Optional[date] = None
     status: str
     file_hash: str
+    pages: Optional[int] = None
 
 
 class DocumentUploadResponse(BaseModel):

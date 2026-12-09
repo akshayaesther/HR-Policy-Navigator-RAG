@@ -1,0 +1,249 @@
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+/*
+ * "Midnight Compass" design tokens.
+ *
+ * 1. Raw values live in CSS variables and change with [data-theme="dark" | "light"] on <html>.
+ * 2. @theme inline exposes them as Tailwind utilities (bg-surface, text-ink, border-line ...),
+ *    so components never contain a hard-coded colour.
+ * 3. Radii, shadows, fonts and the type scale are theme-independent and defined once in @theme.
+ */
+
+/* ---------- Colour tokens: dark (default), plum and copper ---------- */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1d1524;
+  --bg-deep: #150f1b;
+  --surface: rgb(44 32 54 / 0.72);       /* glass: #2C2036 at 72% over the background */
+  --surface-strong: #2c2036;
+  --surface-hover: rgb(241 233 244 / 0.09);
+  --line: rgb(241 233 244 / 0.14);
+  --line-strong: #8b7a96;                /* field and control borders, 3:1 or better */
+  --ink: #f1e9f4;
+  --muted: #b9aac2;
+  --primary: #b07cc6;                    /* orchid */
+  --primary-fill: #b07cc6;
+  --on-primary: #1d1524;
+  --secondary: #8fb59a;                  /* sage */
+  --accent: #e0a37e;                     /* copper, decoration and rings */
+  --accent-text: #e0a37e;                /* copper, as text */
+  --accent-fill: #e0a37e;                /* copper, filled buttons */
+  --accent-soft: rgb(224 163 126 / 0.14);
+  --on-accent: #1d1524;
+  --danger: #eba3a3;                     /* soft red */
+  --danger-soft: rgb(235 163 163 / 0.12);
+  --success: #8fb59a;                    /* sage */
+  --success-soft: rgb(143 181 154 / 0.15);
+  --focus: #e0a37e;
+  --mesh-a: rgb(176 124 198 / 0.2);
+  --mesh-b: rgb(143 181 154 / 0.11);
+  --mesh-c: rgb(224 163 126 / 0.1);
+  --shadow-color: rgb(8 3 12 / 0.55);
+  --chart-1: #946aaa;
+  --chart-2: #f2c6a6;
+
+  /* Document colours for source chips and the source trail: palette accents and soft neutrals. */
+  --doc-1: #b07cc6;  /* orchid */
+  --doc-2: #e0a37e;  /* copper */
+  --doc-3: #8fb59a;  /* sage */
+  --doc-4: #d99bb0;  /* dusty rose */
+  --doc-5: #d2bc9f;  /* sand */
+  --doc-6: #bba6b5;  /* mauve grey */
+}
+
+/* ---------- Colour tokens: light ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf6f2;
+  --bg-deep: #f1e9e3;
+  --surface: rgb(255 255 255 / 0.8);
+  --surface-strong: #ffffff;
+  --surface-hover: rgb(123 74 148 / 0.07);
+  --line: rgb(42 30 51 / 0.14);
+  --line-strong: #85748f;
+  --ink: #2a1e33;
+  --muted: #6b5a75;
+  --primary: #7b4a94;
+  --primary-fill: #7b4a94;
+  --on-primary: #ffffff;
+  --secondary: #44705a;
+  --accent: #b5683f;                     /* copper, decoration and rings (3.9:1, not used for text) */
+  --accent-text: #9a5330;                /* darker copper for text, 5.3:1 or better */
+  --accent-fill: #9a5330;                /* filled buttons with white text, 5.8:1 */
+  --accent-soft: rgb(181 104 63 / 0.13);
+  --on-accent: #ffffff;
+  --danger: #a8423a;
+  --danger-soft: rgb(168 66 58 / 0.09);
+  --success: #3d6a4f;                    /* #4E7D5E is 4.4:1 on the background; this darker sage passes AA, also on its tinted pill */
+  --success-soft: rgb(78 125 94 / 0.13);
+  --focus: #7b4a94;
+  --mesh-a: rgb(123 74 148 / 0.1);
+  --mesh-b: rgb(78 125 94 / 0.13);
+  --mesh-c: rgb(224 163 126 / 0.22);
+  --shadow-color: rgb(80 45 100 / 0.16);
+  --chart-1: #5e3377;
+  --chart-2: #c47a4c;
+
+  --doc-1: #7b4a94;
+  --doc-2: #a25a33;
+  --doc-3: #44705a;
+  --doc-4: #a24d69;
+  --doc-5: #7a5f3e;
+  --doc-6: #6b5a75;
+}
+
+/* ---------- Tailwind theme: tokens become utilities ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-fill: var(--primary-fill);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-doc-1: var(--doc-1);
+  --color-doc-2: var(--doc-2);
+  --color-doc-3: var(--doc-3);
+  --color-doc-4: var(--doc-4);
+  --color-doc-5: var(--doc-5);
+  --color-doc-6: var(--doc-6);
+}
+
+@theme {
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  /* Radii */
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+
+  /* Shadows (colour comes from --shadow-color so they suit both themes) */
+  --shadow-glass: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 12px 40px -12px var(--shadow-color);
+  --shadow-lift: 0 1px 0 0 rgb(255 255 255 / 0.08) inset, 0 22px 50px -14px var(--shadow-color);
+  --shadow-glow: 0 0 0 1px var(--line), 0 0 28px -4px var(--mesh-a);
+
+  /* Type scale: display sizes for headings, a readable body scale */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+
+  /* Spacing rhythm used for page and card padding */
+  --spacing-gutter: 1.25rem;
+  --spacing-section: 2.5rem;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--bg-deep);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--bg);
+  /* The gradient mesh: orchid and sage pools with a touch of copper, at low opacity, fixed behind the content. */
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, var(--mesh-a), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, var(--mesh-b), transparent 60%),
+    radial-gradient(44rem 30rem at 50% 115%, var(--mesh-c), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+/* Visible keyboard focus everywhere, in both themes. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Glass card: the one surface style used across the app. */
+@utility glass {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* Slow idle sway of the compass needle. */
+@keyframes needle-sway {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(18deg); }
+}
+.needle-idle {
+  transform-origin: 50% 50%;
+  animation: needle-sway 6s ease-in-out infinite;
+}
+
+/* Needle spinning while the assistant reads the documents. */
+@keyframes needle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.needle-spin {
+  transform-origin: 50% 50%;
+  animation: needle-spin 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* The watermark rose drifts very slowly. */
+@keyframes rose-drift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.rose-drift {
+  animation: rose-drift 240s linear infinite;
+}
+
+/* Motion is optional: everything stops for people who ask for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

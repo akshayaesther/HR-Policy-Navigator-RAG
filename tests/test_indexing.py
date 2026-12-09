@@ -178,3 +178,38 @@ def test_bm25_index_persistence(tmp_path: Path) -> None:
     results = reloaded_index.search("receipts thirty days", k=1)
     assert len(results) == 1
     assert results[0].chunk_id == "c1"
+
+
+def test_update_document_metadata_updates_both_indexes(monkeypatch) -> None:
+    """Regression: the module-level helper used get_bm25_index without importing it (NameError)."""
+    import backend.embeddings.vector_store as vs
+    import backend.retrieval.bm25_index as bm25_module
+    import backend.retrieval.policy_graph as graph_module
+
+    calls = []
+
+    class FakeStore:
+        def update_document_metadata(self, source, **kwargs):
+            calls.append(("vector", source))
+            return 3
+
+    class FakeBm25:
+        chunks: list = []
+
+        def update_document_metadata(self, source, **kwargs):
+            calls.append(("bm25", source))
+
+    class FakeGraph:
+        def rebuild(self, chunks):
+            calls.append(("graph", len(chunks)))
+
+    monkeypatch.setattr(vs, "get_vector_store", lambda: FakeStore())
+    monkeypatch.setattr(bm25_module, "get_bm25_index", lambda: FakeBm25())
+    monkeypatch.setattr(graph_module, "get_policy_graph", lambda: FakeGraph())
+
+    updated = vs.update_document_metadata(
+        "a.pdf", doc_id="a", version="1.0", effective_date=None, status="active", file_hash="h"
+    )
+
+    assert updated == 3
+    assert calls == [("vector", "a.pdf"), ("bm25", "a.pdf"), ("graph", 0)]
