@@ -6,6 +6,7 @@ and path definitions from environment variables or .env file.
 
 from functools import lru_cache
 from pathlib import Path
+from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,10 +19,13 @@ class Settings(BaseSettings):
     debug: bool = True
     host: str = "127.0.0.1"
     port: int = 8000
+    # Browser origins allowed to call the API (the Vite dev server only). JSON list in .env.
+    cors_allow_origins: List[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Paths
     base_dir: Path = Path(__file__).resolve().parent.parent
     documents_dir: Path = Path("backend/data/documents")
+    results_dir: Path = Path("results")  # saved evaluation JSON, read-only for GET /quality
     vectorstore_dir: Path = Path("backend/data/vectorstore")
 
     # Ingestion & Chunking
@@ -47,6 +51,9 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
     ollama_temperature: float = 0.0
+    # The only models /ask may select with its "model_choice" option (Accurate / Fast switch in the UI).
+    ollama_accurate_model: str = "qwen2.5:7b-instruct"
+    ollama_fast_model: str = "qwen2.5:3b-instruct"
     # Gather each document's chunks under one "=== Source N: file ===" label in the prompt (see docs).
     group_context_by_document: bool = False
     # CPU-only 7B generation of a 5-chunk answer measured ~90 s on the dev laptop, so 60 s
@@ -76,6 +83,10 @@ class Settings(BaseSettings):
         if self.documents_dir.is_absolute():
             return self.documents_dir
         return self.base_dir / self.documents_dir
+
+    def get_resolved_results_dir(self) -> Path:
+        """Return absolute path to the saved evaluation results folder."""
+        return self.results_dir if self.results_dir.is_absolute() else self.base_dir / self.results_dir
 
     def get_resolved_ask_log_path(self) -> Path:
         """Return absolute path to the /ask request log."""

@@ -15,7 +15,7 @@ the answer it refuses with exactly: `I cannot answer based on internal documenta
 - Retrieval: BM25Plus (`rank_bm25`), hand-written RRF (k=60), cross-encoder reranker
   (`cross-encoder/ms-marco-MiniLM-L-6-v2`), cross-document policy graph.
 - Generation: Ollama, model from `.env` (`qwen2.5:7b-instruct`, default; `qwen2.5:3b-instruct` is also installed), non-streaming HTTP.
-- Frontend (planned): React + Vite + Tailwind in `frontend/`.
+- Frontend: React + Vite + Tailwind + Recharts in `frontend/` (Node 26 / npm 11 here); how to run and test it: `frontend/README.md`.
 
 ## Layout
 
@@ -27,6 +27,8 @@ the answer it refuses with exactly: `I cannot answer based on internal documenta
 - `scripts/`: `collect_gate_signals`, `generate_threshold_tables`, `diagnose_refusals`, `prompt_experiment`,
   `latency_experiment`, `ocr_experiment`, `generate_experiment_docs`, `make_sample_docs`, `ingest_docs`.
 - `docs/`: `evaluation_results.md`, `refusal_threshold.md`, `evaluation_question_changelog.md`, `prompt_and_latency.md` (not generated yet).
+- `frontend/src/`: `pages/` (Assistant, Documents, Quality, Status), `components/`, `services/api.js` (all API calls; base URL from `VITE_API_URL`), tests next to the code (vitest).
+- `backend/evaluation/results_summary.py` read-only summary of `results/*.json` behind `GET /quality`.
 - `results/*.json` are experiment outputs; docs tables are generated from them (never typed by hand).
 
 ## Run
@@ -39,6 +41,13 @@ python -m backend.evaluation.evaluate --full --heldout            # full evaluat
 python -m backend.evaluation.evaluate --render-only               # rebuild docs/evaluation_results.md from saved JSON
 python -m scripts.generate_threshold_tables                       # refresh generated tables in docs/refusal_threshold.md
 python -m scripts.generate_experiment_docs                        # build docs/prompt_and_latency.md from saved JSON
+```
+
+Frontend (second terminal; first time `copy .env.example .env` and `npm install` in `frontend/`):
+
+```powershell
+cd frontend; npm run dev       # http://127.0.0.1:5173 (port fixed: the backend CORS allows only 5173)
+npm test                       # frontend tests (vitest)
 ```
 
 Ollama must be running locally for `/ask`. `/ask` returns 504 "still generating, try again" on a timeout,
@@ -56,7 +65,7 @@ because a 5-chunk answer takes about 90 to 100 s on this CPU (prompt processing 
 - Never edit an evaluation question without logging it in `docs/evaluation_question_changelog.md`.
 - Do not commit unless asked. Do not run models or pytest while a timing experiment is running.
 
-## Status (2026-12-09; evaluated; Step 9 merged to main in PR #2; pytest 127 passed when last run on 2026-12-01)
+## Status (2026-12-09; evaluated; Step 9 merged to main in PR #2; Step 10 built on branch `frontend`, uncommitted; pytest 143 passed, vitest 24 passed)
 
 All items from the previous "next steps" 1-7 are done. Every figure below comes from saved JSON in `results/` and the generated docs.
 
@@ -88,6 +97,16 @@ All items from the previous "next steps" 1-7 are done. Every figure below comes 
   The GitHub Actions run for PR #2 passed (2/2 checks green, as reported by the user; the Linux Hit@5/MRR values were not recorded here).
 - **Untested:** the Docker image build and `docker compose up` (Docker not installed on this machine); the startup rebuild/adoption on the real vector store (tests use temporary storage only; an old index without a fingerprint is adopted, not rebuilt); live `/ask` logging and `/metrics` against a running Ollama (tests stub generation).
 
+**Step 10 React frontend (branch `frontend`, uncommitted; `frontend/README.md` has start and click-through instructions)**
+- Built: Assistant (question, mode, as-of date, Fast/Accurate, elapsed-time wait with Cancel, citation chips, version footer, calm refusal card, mixed refusals labelled "Related sources retrieved", retrieved chunks with scores, linked policies, latency);
+  Documents (drag-and-drop upload, table with family/version/status/effective date/pages, delete with confirmation, View changes); Quality (Recharts bars of Hit@5/MRR per mode and refusal/answer results for original 30 and held-out 10, exact numbers in tables, small-test-set note); Status (`/health` + `/metrics`); an offline message with the start commands.
+- Backend additions (no scoring or evaluation logic changed): CORS limited to the Vite dev origins (`CORS_ALLOW_ORIGINS`); `pages` in `GET /documents`; `mixed_refusal` and `model` in the `/ask` response;
+  `/ask` option `model_choice` = `accurate` | `fast` mapped to `OLLAMA_ACCURATE_MODEL` / `OLLAMA_FAST_MODEL` (anything else gives 422; omitted = unchanged default `OLLAMA_MODEL`); read-only `GET /quality` (`RESULTS_DIR`).
+  Bug fixed on the way: `vector_store.update_document_metadata` lacked its `get_bm25_index` import, so `GET /documents` returned 500 on a documents folder without `.policy_registry.json` (regression test added). That first call also created `backend/data/documents/.policy_registry.json` (now gitignored; a fresh clone recreates it from the documents folder, covered by `test_registry_is_recreated_from_the_documents_folder`).
+- Verified: full backend suite 143 passed (127 + 16 new: registry recreation, CORS, pages, bm25 import, `mixed_refusal`, model choice, `/quality`); frontend 24 vitest tests; `vite build` succeeds; in the real browser against the real backend: Documents table and View changes, Assistant gate refusal (about 1 s, 5 chunks), Quality charts (bars match the saved JSON), Status empty state.
+- **Untested:** a full in-scope answer through the UI on 7B and on 3B (1 to 2 minutes), the mixed-refusal card and Linked policies panel against real model output (covered by component tests with mock data), upload and delete on the real documents folder in the browser (backend tests only), Cancel against a real long request (the server keeps generating), phone-width layout and a screen-reader pass, the Docker compose setup with the frontend (compose still runs the backend only).
+- The Fast/Accurate hints ("1 to 2 minutes", "under a minute") come from the recorded medians (7B 92.9 s, 3B 37.7 s); the Quality page shows saved numbers only and never computes new ones.
+
 **Optional fast mode, NOT the default** (`OLLAMA_MODEL=qwen2.5:3b-instruct`; `results/fast_mode_3b.json`, `docs/prompt_and_latency.md` section 4)
 - Original 30: in-scope 21/25 (20/25 before the refrigerator correction), out-of-scope refused 5/5, avg 29.7 s/question, median answered 37.7 s.
   Held-out 10: 5/5 and 5/5, avg 20.5 s, median answered 40.9 s. It fails the same 3 questions as 7B plus the June 1, 2024 leave-days version question. One-question differences are within noise.
@@ -98,6 +117,6 @@ All items from the previous "next steps" 1-7 are done. Every figure below comes 
 
 ## Next steps, in order
 
-1. Step 10 React frontend (`frontend/` is empty; current branch `frontend`). Build against the existing API (`/ask`, `/metrics`, `/health`); `/ask` takes 90 to 100 s on the 7B model, so the UI needs a long-running loading state and handling of the 504/503/502 errors.
-2. Step 11 README (stale).
+1. Test the frontend with Ollama running (the untested items above), then fix what you find.
+2. Step 11 README (stale; should cover the frontend, Docker, CI and the evaluation figures).
 3. Optional: run the untested Step 9 items (Docker build, startup rebuild on a copy of the real index); rerun the 7B and 3B latency rows with the exact v6 prompt order (`--prompt` currently `v2_clear_citation`).

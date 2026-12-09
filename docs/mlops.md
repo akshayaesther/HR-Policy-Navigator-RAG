@@ -29,7 +29,7 @@ On every push and pull request, on `ubuntu-latest` with **Python 3.10** (the vir
 3. `pytest`: the tests stub generation, so Ollama is not needed;
 4. `python -m scripts.ci_retrieval_check`: builds a temporary index from the sample documents and runs the original 30 questions through retrieval only (no LLM). It **fails the build** when `hybrid+rerank` Hit@5 or MRR is below the minimums in config.
 
-Thresholds live in `backend/config.py` / `.env`: `CI_MIN_HIT_AT_5=0.92`, `CI_MIN_MRR=0.85`. The recorded baseline (`results/retrieval_only.json`) is Hit@5 1.00 and MRR 0.9333; the margin allows for small embedding differences between Windows and Linux. `tests/test_mlops.py` checks that the defaults stay at or below that baseline. The workflow has **not been run on GitHub yet**. The retrieval check itself was run locally (see the status note at the end).
+Thresholds live in `backend/config.py` / `.env`: `CI_MIN_HIT_AT_5=0.92`, `CI_MIN_MRR=0.85`. The recorded baseline (`results/retrieval_only.json`) is Hit@5 1.00 and MRR 0.9333; the margin allows for small embedding differences between Windows and Linux. `tests/test_mlops.py` checks that the defaults stay at or below that baseline. The workflow has run on GitHub and passed (2/2 checks on PR #2); the Linux Hit@5 and MRR values were not recorded. The retrieval check was also run locally (see the status note at the end).
 
 ## 3. Request log and `GET /metrics`
 
@@ -79,4 +79,5 @@ The prompt version label is a constant in `backend/mlops/tracking.py`; update it
 
 - `pytest`: 127 passed (111 earlier tests + 16 in `tests/test_mlops.py`).
 - `python -m scripts.ci_retrieval_check --track` run locally on Windows: hybrid+rerank Hit@5 1.0, MRR 0.9333 (same as `results/retrieval_only.json`), gate PASS, one MLflow run written to `mlruns/`. No file in `results/` or `docs/evaluation_results.md` was touched.
-- **Not verified:** the Docker files (Docker not installed), the GitHub Actions workflow (never run on GitHub; Linux scores may differ slightly), the startup rebuild against the real vector store (covered by tests with temporary storage only), and the live `/ask` log and `/metrics` with Ollama (covered by tests with stubbed generation).
+- The GitHub Actions workflow ran on PR #2 and passed (2/2 checks, as reported by the user).
+- **Not verified:** the Docker files (Docker not installed), the startup rebuild against the real vector store (covered by tests with temporary storage only), and the live `/ask` log and `/metrics` with Ollama (covered by tests with stubbed generation).

@@ -31,6 +31,9 @@ htmlcov/
 backend/data/vectorstore/*
 !backend/data/vectorstore/.gitkeep
 
+# Generated on first run from the documents folder (versions, statuses); safe to delete
+backend/data/documents/.policy_registry.json
+
 # IDE & OS
 .vscode/
 .idea/
