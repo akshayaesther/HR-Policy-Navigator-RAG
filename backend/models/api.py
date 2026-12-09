@@ -70,6 +70,10 @@ class AskResponse(BaseModel):
         default=False,
         description="Refused, but the model added an explanation; the sources are related material, not support",
     )
+    cited_documents: List[str] = Field(
+        default_factory=list,
+        description="Lower-cased file names of documents the answer cited that were in the context sent to the model",
+    )
     model: Optional[str] = Field(default=None, description="Ollama model that generated the reply, if one was called")
     links_used: List[GraphLink] = Field(default_factory=list)
     unverified_citations: List[str] = Field(

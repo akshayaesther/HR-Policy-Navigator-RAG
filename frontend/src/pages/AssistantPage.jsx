@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { askQuestion } from "../services/api.js";
 import ConversationItem from "../components/assistant/ConversationItem.jsx";
 import QuestionForm from "../components/assistant/QuestionForm.jsx";
+import EmptyState from "../components/assistant/EmptyState.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
 
 /** Assistant page: ask a question, wait, read a cited answer or a calm refusal. */
 export default function AssistantPage() {
   const [turns, setTurns] = useState([]);
+  const [draft, setDraft] = useState(null);
   const nextId = useRef(0);
   const controller = useRef(null);
   const endRef = useRef(null);
@@ -38,11 +40,7 @@ export default function AssistantPage() {
       </PageHeader>
 
       <div className="space-y-8" aria-live="off">
-        {turns.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            No questions yet. Ask one below, for example “How many paid annual leave days do full-time employees get?”
-          </div>
-        )}
+        {turns.length === 0 && <EmptyState onPick={(text) => setDraft({ text, id: Date.now() })} />}
         {turns.map((turn) => (
           <ConversationItem key={turn.id} turn={turn} onCancel={() => controller.current?.abort()} />
         ))}
@@ -50,7 +48,7 @@ export default function AssistantPage() {
       </div>
 
       <div className="mt-8 pb-4">
-        <QuestionForm onSubmit={handleAsk} disabled={busy} />
+        <QuestionForm onSubmit={handleAsk} disabled={busy} draft={draft} />
       </div>
     </div>
   );

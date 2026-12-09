@@ -6,21 +6,21 @@ export default function NumbersTable({ dataset }) {
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <caption className="sr-only">{dataset.label}: retrieval results by mode</caption>
-        <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+        <thead className="border-b border-line-strong text-left text-xs font-bold uppercase tracking-[0.1em] text-muted">
           <tr>
-            <th scope="col" className="py-2 pr-4">Mode</th>
-            <th scope="col" className="py-2 pr-4 text-right">Hit@5</th>
-            <th scope="col" className="py-2 pr-4 text-right">MRR</th>
-            <th scope="col" className="py-2 text-right">Refusal accuracy (gate only)</th>
+            <th scope="col" className="py-3 pr-4">Mode</th>
+            <th scope="col" className="py-3 pr-4 text-right">Hit@5</th>
+            <th scope="col" className="py-3 pr-4 text-right">MRR</th>
+            <th scope="col" className="py-3 text-right">Refusal accuracy (gate only)</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {dataset.retrieval.map((r) => (
             <tr key={r.mode}>
-              <th scope="row" className="py-2 pr-4 text-left font-medium text-slate-800">{r.mode}</th>
-              <td className="py-2 pr-4 text-right tabular-nums">{score(r.hit_at_5)}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{score(r.mrr)}</td>
-              <td className="py-2 text-right tabular-nums">{score(r.gate_refusal_accuracy)}</td>
+              <th scope="row" className="py-3 pr-4 text-left font-semibold text-ink">{r.mode}</th>
+              <td className="py-3 pr-4 text-right tabular-nums text-ink">{score(r.hit_at_5)}</td>
+              <td className="py-3 pr-4 text-right tabular-nums text-ink">{score(r.mrr)}</td>
+              <td className="py-3 text-right tabular-nums text-ink">{score(r.gate_refusal_accuracy)}</td>
             </tr>
           ))}
         </tbody>

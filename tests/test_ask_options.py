@@ -102,3 +102,16 @@ def test_get_answer_generator_only_overrides_when_asked(monkeypatch) -> None:
     assert main_module.get_answer_generator().settings.ollama_model == "qwen2.5:7b-instruct"
     assert main_module.get_answer_generator("qwen2.5:3b-instruct").settings.ollama_model == "qwen2.5:3b-instruct"
     assert settings.ollama_model == "qwen2.5:7b-instruct"  # the shared settings object is not mutated
+
+
+def test_response_lists_the_documents_the_answer_cited(client, monkeypatch) -> None:
+    monkeypatch.setattr(main_module, "get_answer_generator", lambda: Reply("20 days (Leave_Policy.pdf, page 2)."))
+    assert ask(client).json()["cited_documents"] == ["leave_policy.pdf"]
+
+
+def test_cited_documents_is_empty_without_a_valid_citation(client, monkeypatch) -> None:
+    monkeypatch.setattr(main_module, "get_answer_generator", lambda: Reply("Employees get 20 days."))
+    data = ask(client).json()
+    assert data["refused"] is False and data["cited_documents"] == []
+    monkeypatch.setattr(main_module, "get_answer_generator", lambda: Reply(REFUSAL_RESPONSE))
+    assert ask(client).json()["cited_documents"] == []

@@ -83,12 +83,12 @@ export default function DocumentsPage() {
       <div className="mt-8">
         {loadError && <ErrorMessage error={loadError} onRetry={refresh} />}
         {documents === null && !loadError && (
-          <p className="flex items-center gap-2 text-sm text-slate-600"><Spinner className="h-4 w-4" /> Loading documents…</p>
+          <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="h-4 w-4" /> Loading documents…</p>
         )}
         {documents && documents.length === 0 && !loadError && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-            <p className="font-medium text-slate-800">No documents yet</p>
-            <p className="mt-1 text-sm text-slate-500">Drop a PDF or Markdown policy above to get started.</p>
+          <div className="glass rounded-panel p-12 text-center">
+            <p className="font-display text-xl font-semibold text-ink">No documents yet</p>
+            <p className="mt-1 text-sm text-muted">Drop a PDF or Markdown policy above to get started.</p>
           </div>
         )}
         {documents && documents.length > 0 && (

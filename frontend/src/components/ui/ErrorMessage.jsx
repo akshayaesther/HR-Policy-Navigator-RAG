@@ -7,8 +7,8 @@ uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000`;
 export default function ErrorMessage({ error, onRetry }) {
   if (!error) return null;
   return (
-    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-      <p className="font-semibold">
+    <div role="alert" className="rounded-card border border-danger/50 bg-danger-soft p-5 text-sm text-ink backdrop-blur">
+      <p className="font-semibold text-danger">
         {error.offline ? "The backend is not running" : "Something went wrong"}
       </p>
       <p className="mt-1">{error.message}</p>
@@ -16,16 +16,16 @@ export default function ErrorMessage({ error, onRetry }) {
         <div className="mt-3">
           <p>
             Start it from the project folder in PowerShell, then try again (the frontend expects it at{" "}
-            <code className="rounded bg-white px-1">{API_URL}</code>):
+            <code className="rounded bg-surface-strong px-1.5 py-0.5">{API_URL}</code>):
           </p>
-          <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">{START_COMMANDS}</pre>
+          <pre className="mt-2 overflow-x-auto rounded-control border border-line bg-bg-deep p-3 text-xs text-ink">{START_COMMANDS}</pre>
         </div>
       )}
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 font-medium text-red-800 hover:bg-red-100"
+          className="mt-3 rounded-control border border-danger/60 bg-surface px-3.5 py-2 font-semibold text-danger hover:bg-surface-hover"
         >
           Try again
         </button>

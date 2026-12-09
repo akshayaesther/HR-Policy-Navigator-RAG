@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import Button from "../ui/Button.jsx";
 
 const ACCEPTED = [".pdf", ".md"];
 
@@ -25,20 +26,26 @@ export default function UploadDropzone({ onFiles, disabled = false }) {
         onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); if (!disabled) handle(e.dataTransfer.files); }}
-        className={`rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
-          dragging ? "border-brand-600 bg-brand-50" : "border-slate-300 bg-white"
-        }`}
+        className={`glass rounded-panel border-2 border-dashed px-6 py-10 text-center transition-all duration-300 sm:py-12 ${
+          dragging ? "scale-[1.01] border-accent bg-accent-soft shadow-glow" : "border-line-strong"
+        } ${disabled ? "opacity-70" : ""}`}
       >
-        <p className="text-sm font-medium text-slate-800">Drag policy documents here</p>
-        <p className="mt-1 text-xs text-slate-500">PDF or Markdown, up to 20 MB each</p>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => inputRef.current?.click()}
-          className="mt-4 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+        <span
+          aria-hidden="true"
+          className={`mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full border transition-colors ${
+            dragging ? "border-accent bg-accent-soft text-accent-text" : "border-line-strong text-primary"
+          }`}
         >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 16V4M7 9l5-5 5 5" />
+            <path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" />
+          </svg>
+        </span>
+        <p className="mt-4 font-display text-xl font-semibold text-ink">Drag policy documents here</p>
+        <p className="mt-1 text-sm text-muted">PDF or Markdown, up to 20 MB each</p>
+        <Button variant="secondary" disabled={disabled} onClick={() => inputRef.current?.click()} className="mt-5">
           Choose files
-        </button>
+        </Button>
         <input
           ref={inputRef}
           type="file"
@@ -50,7 +57,7 @@ export default function UploadDropzone({ onFiles, disabled = false }) {
         />
       </div>
       {rejected.length > 0 && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-danger">
           Only .pdf and .md files are supported. Skipped: {rejected.join(", ")}
         </p>
       )}

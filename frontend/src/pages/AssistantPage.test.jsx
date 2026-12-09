@@ -17,6 +17,7 @@ const answered = {
   ...base, refused: false,
   answer: "Employees get 20 days (Leave.pdf, page 2).\n\nPolicy version(s) used: Leave.pdf, version 2.0, effective 2024-01-01.",
   citations: [{ document: "Leave.pdf", page: 2, section: "Leave", version: "2.0" }],
+  cited_documents: ["leave.pdf"],
 };
 
 async function ask(text = "How many leave days?") {
@@ -27,6 +28,34 @@ async function ask(text = "How many leave days?") {
 beforeEach(() => vi.clearAllMocks());
 
 describe("AssistantPage", () => {
+  it("shows three example questions that fill the question box without sending", async () => {
+    render(<AssistantPage />);
+    const examples = screen.getAllByRole("button", { name: /\?$/ });
+    expect(examples).toHaveLength(3);
+    await userEvent.click(examples[1]);
+    expect(screen.getByLabelText("Your question")).toHaveValue("What was the carryover limit under the first leave policy?");
+    expect(askQuestion).not.toHaveBeenCalled();
+  });
+
+  it("shows a source trail from the answer to the cited documents and pages", async () => {
+    askQuestion.mockResolvedValue(answered);
+    render(<AssistantPage />);
+    await ask();
+    const trail = await screen.findByRole("region", { name: "Source trail" });
+    expect(trail).toHaveTextContent("Answer");
+    expect(trail).toHaveTextContent("Leave.pdf");
+    expect(trail).toHaveTextContent("version 2.0");
+    expect(trail).toHaveTextContent("page 2");
+  });
+
+  it("hides the example hero once a question was asked", async () => {
+    askQuestion.mockResolvedValue(answered);
+    render(<AssistantPage />);
+    await ask();
+    await screen.findByText(/Employees get 20 days/);
+    expect(screen.queryByRole("region", { name: "Getting started" })).not.toBeInTheDocument();
+  });
+
   it("sends the chosen mode, date and Fast model", async () => {
     askQuestion.mockResolvedValue(answered);
     render(<AssistantPage />);
@@ -59,8 +88,9 @@ describe("AssistantPage", () => {
     render(<AssistantPage />);
     await ask();
     expect(await screen.findByText("Related sources retrieved")).toBeInTheDocument();
-    expect(screen.queryByText("Sources")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cited in the answer")).not.toBeInTheDocument();
     expect(screen.getByText(/do not/)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Source trail" })).not.toBeInTheDocument();
   });
 
   it("shows a plain refusal without any sources", async () => {

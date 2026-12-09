@@ -18,20 +18,20 @@ export default function ConversationItem({ turn, onCancel }) {
   return (
     <article className="space-y-3" aria-label={`Question: ${request.query}`}>
       <div className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-sm text-white">
+        <p className="max-w-[88%] whitespace-pre-line rounded-card rounded-br-md bg-primary-fill px-5 py-3 text-sm font-medium text-on-primary shadow-glass">
           {request.query}
         </p>
       </div>
       {status === "pending" && <PendingCard question={request.query} fast={request.model_choice === "fast"} onCancel={onCancel} />}
       {status === "cancelled" && (
-        <p className="rounded-xl bg-slate-100 p-3 text-sm text-slate-700">
+        <p className="rounded-card border border-line bg-surface p-4 text-sm text-ink">
           Cancelled. (The server may still finish the request in the background.)
         </p>
       )}
       {status === "error" && (
         <div>
           <ErrorMessage error={error} />
-          {ERROR_HINTS[error.status] && <p className="mt-2 text-sm text-slate-600">{ERROR_HINTS[error.status]}</p>}
+          {ERROR_HINTS[error.status] && <p className="mt-2 text-sm text-muted">{ERROR_HINTS[error.status]}</p>}
         </div>
       )}
       {status === "done" && (
