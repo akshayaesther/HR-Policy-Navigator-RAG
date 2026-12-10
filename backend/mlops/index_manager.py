@@ -139,6 +139,10 @@ def ensure_index_current(
     current = current_fingerprint(settings)
     stored = read_fingerprint(directory)
     has_index = vector_store.count() > 0 or bm25.is_indexed()
+    # Repair a graph that is out of step with the index (old format, or written by something else).
+    if graph is not None and bm25.is_indexed() and graph.is_stale(bm25.chunks):
+        logger.warning("Policy graph does not match the index; rebuilding the graph.")
+        graph.rebuild(bm25.chunks)
     if stored == current:
         return "unchanged"
     if stored is None and has_index:

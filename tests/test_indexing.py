@@ -6,6 +6,7 @@ import pytest
 
 import backend.embeddings.vector_store as vector_store_module
 import backend.retrieval.bm25_index as bm25_index_module
+import backend.retrieval.policy_graph as policy_graph_module
 from backend.ingestion.document_loader import DocumentLoader
 from backend.models.document import DocumentChunk
 from backend.embeddings.vector_store import (
@@ -24,7 +25,7 @@ def setup_indexes(
     tmp_path_factory: pytest.TempPathFactory,
     request: pytest.FixtureRequest,
 ) -> None:
-    """Index sample documents into isolated temporary ChromaDB and BM25 stores."""
+    """Index sample documents into isolated temporary ChromaDB, BM25 and policy-graph stores."""
     test_data_dir = tmp_path_factory.mktemp("test_indexing")
     vstore = ChromaVectorStore(
         persist_dir=test_data_dir / "chroma",
@@ -35,6 +36,10 @@ def setup_indexes(
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setattr(vector_store_module, "get_vector_store", lambda: vstore)
     monkeypatch.setattr(bm25_index_module, "get_bm25_index", lambda: bm25)
+    graph_path = test_data_dir / "policy_graph.json"
+    monkeypatch.setattr(
+        policy_graph_module, "get_policy_graph", lambda: policy_graph_module.PolicyGraph(graph_path)
+    )
     request.addfinalizer(monkeypatch.undo)
 
     loader = DocumentLoader()

@@ -74,6 +74,11 @@ class AskResponse(BaseModel):
         default_factory=list,
         description="Lower-cased file names of documents the answer cited that were in the context sent to the model",
     )
+    unverified: bool = Field(
+        default=False,
+        description="The answer states something but cites no document and page that were in the context; "
+        "always false for refusals",
+    )
     model: Optional[str] = Field(default=None, description="Ollama model that generated the reply, if one was called")
     links_used: List[GraphLink] = Field(default_factory=list)
     unverified_citations: List[str] = Field(

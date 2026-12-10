@@ -2,12 +2,14 @@
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from backend.config import get_settings
 from backend.models.document import DocumentChunk
 from backend.models.search import SearchResult
+from backend.retrieval.version_selection import version_in_effect
 
 
 RELATION_PATTERNS = (
@@ -55,6 +57,22 @@ def _find_links(chunk: DocumentChunk, active_chunks: List[DocumentChunk]) -> Lis
     return links
 
 
+def _build_edges(chunks: List[DocumentChunk]) -> List[Dict[str, Any]]:
+    """Link every chunk to the policies it refers to, choosing targets from ``chunks`` only."""
+    by_id = {chunk.id: chunk for chunk in chunks}
+    return [
+        {
+            "source_chunk_id": chunk.id,
+            "target_chunk_id": link["target_chunk_id"],
+            "source_document": chunk.source,
+            "target_document": by_id[link["target_chunk_id"]].source,
+            "relation": link["relation"],
+        }
+        for chunk in chunks
+        for link in _find_links(chunk, chunks)
+    ]
+
+
 class PolicyGraph:
     """Persist active-policy chunk links in a small JSON adjacency map."""
 
@@ -95,44 +113,74 @@ class PolicyGraph:
             chunk.id: chunk.model_dump(mode="json")
             for chunk in active_chunks
         }
-        edges: List[Dict[str, Any]] = []
-        for chunk in active_chunks:
-            for link in _find_links(chunk, active_chunks):
-                target = next(
-                    (candidate for candidate in active_chunks if candidate.id == link["target_chunk_id"]),
-                    None,
-                )
-                if target is None:
-                    continue
-                edges.append({
-                    "source_chunk_id": chunk.id,
-                    "target_chunk_id": target.id,
-                    "source_document": chunk.source,
-                    "target_document": target.source,
-                    "relation": link["relation"],
-                })
-        self.data = {"nodes": nodes, "edges": edges}
+        # Superseded chunks are kept apart: only dated (as_of_date) expansion may use them.
+        superseded = {
+            chunk.id: chunk.model_dump(mode="json")
+            for chunk in all_chunks
+            if chunk.status != "active"
+        }
+        self.data = {
+            "nodes": nodes,
+            "edges": _build_edges(active_chunks),
+            "superseded_nodes": superseded,
+        }
         self.save()
+
+    def is_stale(self, chunks: Iterable[DocumentChunk]) -> bool:
+        """True when the saved graph does not hold exactly the indexed chunks.
+
+        Also true for a file written before superseded chunks were stored.
+        """
+        if "superseded_nodes" not in self.data:
+            return True
+        saved = {**self.data["superseded_nodes"], **self.data.get("nodes", {})}
+        return saved != {chunk.id: chunk.model_dump(mode="json") for chunk in chunks}
+
+    def _graph_in_effect(self, as_of_date: date) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+        """Nodes and edges built only from the policy versions in effect on ``as_of_date``."""
+        every_node = {**self.data.get("superseded_nodes", {}), **self.data.get("nodes", {})}
+        families: Dict[str, List[DocumentChunk]] = {}
+        for node in every_node.values():
+            chunk = DocumentChunk(**node)
+            if chunk.doc_id:
+                families.setdefault(chunk.doc_id, []).append(chunk)
+
+        eligible: List[DocumentChunk] = []
+        for chunks in families.values():
+            version = version_in_effect(chunks, as_of_date)
+            if version is None:
+                continue
+            eligible.extend(chunk for chunk in chunks if not version or chunk.version == version)
+        return {chunk.id: every_node[chunk.id] for chunk in eligible}, _build_edges(eligible)
 
     def expand(
         self,
         results: List[SearchResult],
         cap: Optional[int] = None,
+        as_of_date: Optional[date] = None,
     ) -> Tuple[List[SearchResult], List[Dict[str, str]]]:
-        """Add unique one-hop linked chunks and describe every link used."""
+        """Add unique one-hop linked chunks and describe every link used.
+
+        With ``as_of_date`` the links are resolved among the versions in effect on that date,
+        the same selection the initial search applies; without it, among active versions.
+        """
         cap = cap if cap is not None else get_settings().graph_expanded_chunk_cap
         expanded = list(results)
         seen = {result.chunk_id for result in results}
         links_used: List[Dict[str, str]] = []
+        if as_of_date is None:
+            nodes, edges = self.data.get("nodes", {}), self.data.get("edges", [])
+        else:
+            nodes, edges = self._graph_in_effect(as_of_date)
 
         for source in results:
-            for edge in self.data.get("edges", []):
+            for edge in edges:
                 if edge["source_chunk_id"] != source.chunk_id:
                     continue
                 target_id = edge["target_chunk_id"]
                 if target_id in seen:
                     continue
-                node = self.data["nodes"].get(target_id)
+                node = nodes.get(target_id)
                 if not node:
                     continue
                 if len(expanded) >= cap:
@@ -221,5 +269,5 @@ def search_across_documents(
     merged = list(result_by_id.values())
     for rank, result in enumerate(merged, start=1):
         result.rank = rank
-    merged, links = graph.expand(merged)
+    merged, links = graph.expand(merged, as_of_date=as_of_date)
     return merged, links

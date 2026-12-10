@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from backend.config import Settings
-from backend.evaluation.answer_checker import check_answer
+from backend.evaluation.answer_checker import check_answer, check_facts
+from backend.evaluation.answer_rules import ANSWER_RULES
 from backend.generation.citation_validator import DocumentRegistry
 from backend.models.api import AskRequest
 from backend.pipeline import run_ask_pipeline
@@ -320,13 +321,16 @@ SUPERSEDED_KEY_FACTS: Dict[str, List[str]] = {
 
 
 def rescored_with(questions: List[Dict], overrides: Dict[str, List[str]]) -> int:
-    """In-scope questions answered correctly if ``overrides`` replaced the current expected facts (saved answers only)."""
+    """In-scope questions answered correctly if ``overrides`` replaced the current expected facts (saved answers only).
+
+    Uses the presence-only checker the saved runs were scored with, so the published table stays reproducible.
+    """
     correct = 0
     for q in questions:
         if q["type"] == "out-of-scope" or q["refused"] or q.get("errored"):
             continue
         facts = overrides.get(q["question"], KEY_FACTS.get(q["question"], []))
-        correct += int(check_answer(q["answer"], facts))
+        correct += int(check_facts(q["answer"], facts))
     return correct
 
 
@@ -418,7 +422,9 @@ def run_full_evaluation(
         elif refused or errored:
             answer_correct = False
         else:
-            answer_correct = check_answer(answer, KEY_FACTS.get(item["question"], []))
+            answer_correct = check_answer(
+                answer, KEY_FACTS.get(item["question"], []), ANSWER_RULES.get(item["question"])
+            )
         details.append({
             "question": item["question"],
             "type": item["type"],

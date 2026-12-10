@@ -14,6 +14,10 @@ A title shared by several documents (``Enterprise Leave & Absence Policy`` is th
 prefix of v2's) is accepted when at least one of them, with that page, was in the context. The
 longest alias is matched first, so the "(Revised)" title resolves to v2 only.
 
+Short names ("Code of Conduct", "Leave Policy"), derived from the file name and the title, count
+only when written capitalised like a name and when that document was in the context; otherwise they
+are ignored, never reported, because "the leave policy" is also ordinary English.
+
 The validator only reads text; it never changes the answer.
 """
 
@@ -42,15 +46,34 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+def _short_names(stem: str, titles: Iterable[str]) -> Set[str]:
+    """Everyday forms of a name: the file name spelled with spaces, the title without its prefix."""
+    unversioned = re.sub(r"[_\s.-]+v\d+(?:[._-]\d+)*$", "", stem)
+    names = {_norm(re.sub(r"[_-]+", " ", unversioned))}
+    for title in titles:
+        plain = _norm(re.sub(r"\([^)]*\)", " ", title or ""))
+        plain = re.sub(r"^(?:enterprise|employee) ", "", plain)
+        names.update({plain, plain.replace("&", "and")})
+    return {name for name in names if " " in name}
+
+
+def _written_as_name(text: str) -> bool:
+    return all(word[0].isupper() for word in text.split() if word.lower() not in {"of", "and", "&", "-"})
+
+
 class DocumentRegistry:
     """Maps every alias of a document (file name, title, document code) to its canonical ID."""
 
     def __init__(self) -> None:
         self.aliases: Dict[str, Set[str]] = {}
+        self.short_names: Dict[str, Set[str]] = {}
 
     def register(self, filename: str, names: Iterable[str] = ()) -> None:
         canonical = filename.lower()
         stem = canonical.rsplit(".", 1)[0]
+        names = list(names)
+        for short in _short_names(stem, names):
+            self.short_names.setdefault(short, set()).add(canonical)
         for alias in (canonical, stem, *names):
             alias = _norm(alias or "")
             if len(alias) >= 4:
@@ -71,6 +94,7 @@ class DocumentRegistry:
         """A copy that also knows the file names and any ``title`` metadata of the given chunks."""
         merged = DocumentRegistry()
         merged.aliases = {alias: set(ids) for alias, ids in self.aliases.items()}
+        merged.short_names = {name: set(ids) for name, ids in self.short_names.items()}
         for chunk in chunks:
             title = chunk.metadata.get("title") or chunk.metadata.get("document_title")
             merged.register(chunk.source, [title] if title else [])
@@ -106,6 +130,8 @@ class CitationCheck:
     invalid_documents: List[str] = field(default_factory=list)
     invalid_pages: List[str] = field(default_factory=list)  # "Doc.pdf p.9" or "p.9"
     cited_documents: List[str] = field(default_factory=list)  # canonical file names cited
+    # At least one document that was in the context is named without a wrong page next to it.
+    has_valid_citation: bool = False
 
     @property
     def problems(self) -> List[str]:
@@ -126,19 +152,36 @@ def _expand_pages(text: str) -> List[int]:
     return pages
 
 
-def _find_mentions(answer: str, registry: DocumentRegistry) -> List[Tuple[int, int, str, Set[str]]]:
+def _find_mentions(
+    answer: str, aliases: Dict[str, Set[str]], taken: Iterable[Tuple[int, int]] = ()
+) -> List[Tuple[int, int, str, Set[str]]]:
     """Non-overlapping (start, end, text, canonical IDs) of known aliases; longest alias first."""
     lowered = answer.lower()
-    claimed: List[Tuple[int, int]] = []
+    claimed: List[Tuple[int, int]] = list(taken)
     found = []
-    for alias in sorted(registry.aliases, key=len, reverse=True):
+    for alias in sorted(aliases, key=len, reverse=True):
         for match in re.finditer(rf"(?<![A-Za-z0-9]){re.escape(alias)}(?![A-Za-z0-9])", lowered):
             span = match.span()
             if any(span[0] < end and start < span[1] for start, end in claimed):
                 continue
             claimed.append(span)
-            found.append((span[0], span[1], answer[span[0]:span[1]], registry.aliases[alias]))
+            found.append((span[0], span[1], answer[span[0]:span[1]], aliases[alias]))
     return sorted(found)
+
+
+def _short_mentions(
+    answer: str,
+    short_names: Dict[str, Set[str]],
+    taken: Iterable[Tuple[int, int]],
+    in_context: Set[str],
+) -> List[Tuple[int, int, str, Set[str]]]:
+    """Capitalised short names of documents in the context, including a following "document"."""
+    found = []
+    for start, end, text, candidates in _find_mentions(answer, short_names, taken):
+        if candidates & in_context and _written_as_name(text):
+            suffix = re.compile(r"\s+(?:document|policy)\b", re.IGNORECASE).match(answer, end)
+            found.append((start, suffix.end() if suffix else end, text, candidates))
+    return found
 
 
 def validate_citations(
@@ -153,11 +196,16 @@ def validate_citations(
     all_pages = {page for pages in pages_by_doc.values() for page in pages}
     known = (registry or DocumentRegistry()).with_chunks(chunks)
 
-    mentions = _find_mentions(answer, known)
+    mentions = _find_mentions(answer, known.aliases)
+    mentions += _short_mentions(
+        answer, known.short_names, [(s, e) for s, e, _, _ in mentions], set(pages_by_doc)
+    )
+    mentions.sort()
     invalid_docs: List[str] = []
     invalid_pages: List[str] = []
     cited: List[str] = []
     page_spans: List[Tuple[int, int]] = []
+    has_valid_citation = False
 
     for start, end, text, candidates in mentions:
         in_context = candidates & set(pages_by_doc)
@@ -166,12 +214,14 @@ def validate_citations(
             continue
         cited.extend(sorted(in_context))
         page_match = _PAGE_AFTER_RE.match(answer, end)
+        wrong_pages = len(invalid_pages)
         if page_match:
             page_spans.append(page_match.span("pages"))
             allowed = set().union(*(pages_by_doc[d] for d in in_context))
             for page in _expand_pages(page_match.group("pages")):
                 if page not in allowed:
                     invalid_pages.append(f"{text} p.{page}")
+        has_valid_citation = has_valid_citation or len(invalid_pages) == wrong_pages
 
     # File names that match no known document at all (invented), and labelled names that resolve to nothing.
     claimed = [(s, e) for s, e, _, _ in mentions]
@@ -198,4 +248,5 @@ def validate_citations(
         invalid_documents=invalid_docs,
         invalid_pages=invalid_pages,
         cited_documents=list(dict.fromkeys(cited)),
+        has_valid_citation=has_valid_citation,
     )

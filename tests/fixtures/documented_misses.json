@@ -1,0 +1,7 @@
+{
+  "source": "raw_model_reply in results/full.json (qwen2.5:7b-instruct, prompt v6)",
+  "replies": {
+    "Do work-from-home days reduce annual leave balance?": "I cannot answer based on internal documentation.\nThe provided documents do not contain any specific information about work-from-home days affecting annual leave balances.",
+    "Which policy governs pre-approved leave during scheduled remote days?": "I cannot answer based on internal documentation.\n\nThe provided documents do not contain specific information about pre-approved leave during scheduled remote days. The relevant section in the WFH_Policy.pdf mentions the need to file time off via the HRIS portal, but it does not detail the policy governing pre-approved leave itself."
+  }
+}

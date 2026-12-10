@@ -137,7 +137,7 @@ def test_ask_cross_document_results_return_links(
         def identify_policies(self, query: str) -> list[str]:
             return ["wfh_policy", "leave_policy"]
 
-        def expand(self, results: list[SearchResult]):
+        def expand(self, results: list[SearchResult], as_of_date=None):
             return results, [{
                 "source_chunk_id": wfh.chunk_id,
                 "target_chunk_id": leave.chunk_id,

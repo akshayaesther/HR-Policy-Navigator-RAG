@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 import backend.embeddings.vector_store as vector_store_module
 import backend.main as main_module
 import backend.retrieval.bm25_index as bm25_index_module
+import backend.retrieval.policy_graph as policy_graph_module
 from backend.config import Settings
 from backend.embeddings.vector_store import ChromaVectorStore
 from backend.models.search import SearchResult
@@ -36,7 +37,7 @@ def versioned_client(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> TestClient:
-    """Wire the API to temporary Chroma and BM25 stores."""
+    """Wire the API to temporary Chroma, BM25 and policy-graph stores."""
     settings = Settings(
         base_dir=tmp_path,
         documents_dir=Path("documents"),
@@ -57,6 +58,10 @@ def versioned_client(
     monkeypatch.setattr(main_module, "get_settings", lambda: settings)
     monkeypatch.setattr(vector_store_module, "get_vector_store", lambda: vector_store)
     monkeypatch.setattr(bm25_index_module, "get_bm25_index", lambda: bm25_index)
+    graph_path = tmp_path / "vectorstore" / "policy_graph.json"
+    monkeypatch.setattr(
+        policy_graph_module, "get_policy_graph", lambda: policy_graph_module.PolicyGraph(graph_path)
+    )
     monkeypatch.setattr(
         main_module,
         "hybrid_search",

@@ -11,9 +11,10 @@ from datetime import date
 from backend.config import get_settings
 from backend.models.document import DocumentChunk
 from backend.models.search import SearchResult, RetrievalMode
-from backend.embeddings.vector_store import ChromaVectorStore, get_vector_store, version_key
+from backend.embeddings.vector_store import ChromaVectorStore, get_vector_store
 from backend.retrieval.bm25_index import BM25Index, get_bm25_index
 from backend.retrieval.reranker import CrossEncoderReranker, get_reranker
+from backend.retrieval.version_selection import version_in_effect
 
 
 def reciprocal_rank_fusion(
@@ -219,33 +220,22 @@ class HybridSearchEngine:
 
         selected: List[Dict[str, Any]] = []
         for doc_id, chunks in versions_by_family.items():
-            versions: Dict[tuple[str, Optional[str]], DocumentChunk] = {}
-            for chunk in chunks:
-                if as_of_date is None:
-                    if chunk.status != "active":
-                        continue
-                elif not chunk.effective_date or chunk.effective_date > as_of_date.isoformat():
-                    continue
-                key = (chunk.version or "", chunk.effective_date)
-                versions[key] = chunk
-
             if as_of_date is None:
-                selected.extend(
-                    {"$and": [{"doc_id": doc_id}, {"version": version}]}
-                    if version
-                    else {"doc_id": doc_id}
-                    for version, _ in versions
+                active = dict.fromkeys(
+                    (chunk.version or "", chunk.effective_date)
+                    for chunk in chunks
+                    if chunk.status == "active"
                 )
-            elif versions:
-                selected_version, _ = max(
-                    versions,
-                    key=lambda item: version_key(item[0], item[1]),
-                )
-                selected.append(
-                    {"$and": [{"doc_id": doc_id}, {"version": selected_version}]}
-                    if selected_version
-                    else {"doc_id": doc_id}
-                )
+                versions = [version for version, _ in active]
+            else:
+                in_effect = version_in_effect(chunks, as_of_date)
+                versions = [] if in_effect is None else [in_effect]
+            selected.extend(
+                {"$and": [{"doc_id": doc_id}, {"version": version}]}
+                if version
+                else {"doc_id": doc_id}
+                for version in versions
+            )
 
         if not selected:
             return {}

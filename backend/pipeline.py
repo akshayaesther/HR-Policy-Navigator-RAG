@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, List, Optional, Set, Tuple
 
 from backend.generation.answer_generator import REFUSAL_RESPONSE
+from backend.generation.claims import has_factual_claim
 from backend.generation.prompts import is_mixed_refusal, is_refusal
 from backend.generation.citation_validator import CitationCheck, DocumentRegistry, validate_citations
 from backend.models.api import AskRequest, AskResponse, Citation, GraphLink, RetrievedChunk
@@ -113,13 +114,13 @@ def run_ask_pipeline(
 
     def respond(
         answer: str, citations: List[Citation], refused: bool, unverified: Optional[List[str]] = None,
-        mixed_refusal: bool = False, cited_documents: Optional[List[str]] = None,
+        mixed_refusal: bool = False, cited_documents: Optional[List[str]] = None, unverified_answer: bool = False,
     ) -> AskResponse:
         return AskResponse(
             answer=answer, citations=citations, retrieved_chunks=retrieved, mode=request.mode,
             latency_ms=(time.perf_counter() - start) * 1000, refused=refused, links_used=graph_links,
             unverified_citations=unverified or [], mixed_refusal=mixed_refusal,
-            cited_documents=cited_documents or [],
+            cited_documents=cited_documents or [], unverified=unverified_answer,
         )
 
     if decision.refuse:
@@ -150,5 +151,9 @@ def run_ask_pipeline(
     check = None if refused else validate_citations(answer, results, registry)
     if refused:
         return PipelineOutcome(respond(REFUSAL_RESPONSE, [], True), results, decision, True)
+    unverified_answer = not check.has_valid_citation and has_factual_claim(answer)
     answer = answer.rstrip() + _version_footer(results, set(check.cited_documents))
-    return PipelineOutcome(respond(answer, citations, False, check.problems, False, check.cited_documents), results, decision, True, check, False, raw_reply)
+    response = respond(
+        answer, citations, False, check.problems, False, check.cited_documents, unverified_answer
+    )
+    return PipelineOutcome(response, results, decision, True, check, False, raw_reply)
