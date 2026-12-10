@@ -65,7 +65,7 @@ because a 5-chunk answer takes about 90 to 100 s on this CPU (prompt processing 
 - Never edit an evaluation question without logging it in `docs/evaluation_question_changelog.md`.
 - Do not commit unless asked. Do not run models or pytest while a timing experiment is running.
 
-## Status (2026-12-09; evaluated; Step 9 merged to main in PR #2; Step 10 built on branch `frontend`, uncommitted; pytest 145 passed, vitest 36 passed)
+## Status (2026-12-09; evaluated; Step 9 merged to main in PR #2; Step 10 built on branch `frontend`, uncommitted; on 2026-12-10, with the verifiability changes uncommitted on main: pytest 214 passed + 3 expected failures, vitest 47 passed)
 
 All items from the previous "next steps" 1-7 are done. Every figure below comes from saved JSON in `results/` and the generated docs.
 

@@ -37,6 +37,34 @@ describe("AssistantPage", () => {
     expect(askQuestion).not.toHaveBeenCalled();
   });
 
+  it("does not promise that every answer is cited", () => {
+    render(<AssistantPage />);
+    expect(screen.getByText(/Answers show the sources they were drawn from/)).toBeInTheDocument();
+    expect(screen.getByText(/an answer with no valid citation is marked unverified/)).toBeInTheDocument();
+    expect(screen.queryByText(/Every answer cites/)).not.toBeInTheDocument();
+  });
+
+  it("labels an answer without a valid citation as Unverified", async () => {
+    askQuestion.mockResolvedValue({ ...answered, unverified: true, cited_documents: [], answer: "Employees get 20 days." });
+    render(<AssistantPage />);
+    await ask();
+    expect(await screen.findByText("Unverified")).toBeInTheDocument();
+    expect(screen.getByText(/has no valid citation/)).toBeInTheDocument();
+  });
+
+  it("shows no Unverified label on cited answers or refusals", async () => {
+    askQuestion.mockResolvedValueOnce({ ...answered, unverified: false });
+    askQuestion.mockResolvedValueOnce({
+      ...base, refused: true, unverified: false, answer: "I cannot answer based on internal documentation.", citations: [],
+    });
+    render(<AssistantPage />);
+    await ask();
+    await screen.findByText(/Employees get 20 days/);
+    await ask("What is the pet policy?");
+    await screen.findByText("No answer from the documents");
+    expect(screen.queryByText("Unverified")).not.toBeInTheDocument();
+  });
+
   it("shows a source trail from the answer to the cited documents and pages", async () => {
     askQuestion.mockResolvedValue(answered);
     render(<AssistantPage />);

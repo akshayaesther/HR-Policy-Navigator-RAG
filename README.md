@@ -113,6 +113,8 @@ For comparison, an earlier run with the original prompt and answer checker score
 
 - **Two cross-document questions are refused by the 7B model.** "Do work-from-home days reduce annual leave balance?" and "Which policy governs pre-approved leave during scheduled remote days?" are answered with the refusal sentence even though retrieval sent both documents and the facts. A grouped-context prompt fixed one of the two, so it was not adopted (`docs/prompt_and_latency.md`, section 5).
 - **The scanned notice is refused.** RapidOCR loses most word spaces on that page, so the relevance score falls below the threshold. Resolution, contrast and respacing experiments did not fix it (`results/ocr_experiment.json`).
+- **A wrong page can pass the citation check.** The check only asks whether a cited page was in the retrieved context, not whether the fact is on that page. Example: the saved answer to "How many annual leave days were allowed on June 1, 2024?" cites page 2 of `Leave_Policy_v1.pdf`, but the 20-day rule is on page 1. Page 2 was also retrieved, so the answer is not marked unverified.
+- **The answer checker is pattern-based.** It catches only the kinds of mistake it names (negation, listed reversed statements, wrong unit or group, a number that appears only in a citation). A wrong answer phrased some other way can still pass.
 - **Answers are slow on CPU.** About 1 to 2 minutes for the 7B model.
 - **The first start can be slow.** When the index is empty or its settings changed, it is built at startup, including OCR of the scanned PDF and embedding every chunk.
 - **Docker is untested.** The `Dockerfile` and `docker-compose.yml` have not been built or run because Docker is not installed on the development machine.
@@ -166,7 +168,9 @@ python -m backend.evaluation.evaluate --render-only      # rebuild docs/evaluati
 python -m scripts.ci_retrieval_check                     # retrieval-only quality gate used by CI
 ```
 
-Backend tests use temporary storage and never touch the real vector store. Do not run them while a timing experiment is running.
+Current counts: 214 backend tests passed plus 3 expected failures (the three documented misses), and 47 frontend tests.
+
+Backend tests use temporary storage, and a safeguard in `tests/conftest.py` fails any test that touches the real vector store. Do not run them while a timing experiment is running.
 
 ## API endpoints
 

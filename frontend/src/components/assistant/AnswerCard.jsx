@@ -5,7 +5,7 @@ import SourcesPanel from "./SourcesPanel.jsx";
 import SourceTrail from "./SourceTrail.jsx";
 import ResultMeta from "./ResultMeta.jsx";
 
-/** A normal, supported answer: text, source trail, citation chips and the "Policy version(s) used" footer. */
+/** An answer: text, source trail, citation chips, version footer; "Unverified" when it has no valid citation. */
 export default function AnswerCard({ result }) {
   const { body, footer } = splitAnswer(result.answer);
   const groups = groupSources(result);
@@ -17,6 +17,14 @@ export default function AnswerCard({ result }) {
       className="glass relative overflow-hidden rounded-panel p-6 shadow-lift sm:p-7"
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-accent to-primary-fill" />
+      {result.unverified && (
+        <p role="note" className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-text ring-1 ring-inset ring-accent/50">
+            Unverified
+          </span>
+          This answer has no valid citation. Check it against the documents.
+        </p>
+      )}
       <p className="whitespace-pre-line text-base leading-relaxed text-ink sm:text-lg">{body}</p>
       <SourceTrail groups={groups} />
       <SourcesPanel groups={groups} chunks={result.retrieved_chunks} />

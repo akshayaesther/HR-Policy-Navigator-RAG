@@ -35,8 +35,8 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Assistant">
-        Ask about HR policies. Every answer cites the document, page and version it came from. If the documents do not
-        contain the answer, the assistant says so instead of guessing.
+        Ask about HR policies. Answers show the sources they were drawn from, and an answer with no valid citation is
+        marked unverified. If the documents do not contain the answer, the assistant says so instead of guessing.
       </PageHeader>
 
       <div className="space-y-8" aria-live="off">

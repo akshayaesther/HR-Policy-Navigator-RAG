@@ -1,0 +1,19 @@
+{
+  "note": "Saved answers re-scored; original result files are unchanged.",
+  "original_30": {
+    "source": "results/full.json",
+    "in_scope": 25,
+    "saved_correct": 22,
+    "presence_only_correct": 22,
+    "stricter_correct": 22,
+    "changed": []
+  },
+  "heldout_10": {
+    "source": "results/heldout_full.json",
+    "in_scope": 5,
+    "saved_correct": 5,
+    "presence_only_correct": 5,
+    "stricter_correct": 5,
+    "changed": []
+  }
+}
